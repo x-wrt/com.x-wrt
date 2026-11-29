@@ -2,7 +2,6 @@ include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=LuCI support for one-click VPN
 LUCI_DEPENDS:=+luci-compat
-LUCI_DEFAULT:=PACKAGE_luci-compat && PACKAGE_pptpd
 
 PKG_LICENSE:=GPL-2.0
 
