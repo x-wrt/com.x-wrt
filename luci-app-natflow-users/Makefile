@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-natflow-users
 PKG_VERSION:=1.0.2
-PKG_RELEASE:=6
+PKG_RELEASE:=7
 
 PKG_LICENSE:=GPLv3
 PKG_LICENSE_FILES:=LICENSE
@@ -24,7 +24,7 @@ define Package/luci-app-natflow-users
 	SUBMENU:=Natflow users module support
 	TITLE:=LuCI Support for natflow users
 	PKGARCH:=all
-	DEPENDS:= +natflow-auth +natflow-hostacl +urllogger +luci-compat
+	DEPENDS:= +luci-app-natflow +natflow-auth +natflow-hostacl +urllogger +luci-compat
 endef
 
 define Package/luci-app-natflow-users/description

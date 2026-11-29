@@ -1,0 +1,35 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "NATflow Forwarding"
+msgstr "NATflow 转发加速"
+
+msgid "Forwarding Status"
+msgstr "转发状态"
+
+msgid "Forwarding Settings"
+msgstr "转发设置"
+
+msgid "Fast Forwarding"
+msgstr "快速转发"
+
+msgid "Hardware Flow Offload"
+msgstr "硬件转发"
+
+msgid "WED Hardware Offload"
+msgstr "WED 硬件加速"
+
+msgid "Enable NATflow Fast Forwarding"
+msgstr "启用 NATflow 快速转发"
+
+msgid "Enable Hardware Flow Offload"
+msgstr "启用硬件转发"
+
+msgid "Enable WED Hardware Offload"
+msgstr "启用 WED 硬件加速"
+
+msgid "A reboot may be required for the wireless driver to apply this setting."
+msgstr "无线驱动可能需要重启设备才会应用此设置。"
+
+msgid "Configure NATflow forwarding"
+msgstr "配置 NATflow 转发"

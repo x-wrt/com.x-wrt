@@ -1,0 +1,15 @@
+{
+	"luci-app-natflow": {
+		"description": "Configure NATflow forwarding",
+		"read": {
+			"uci": [ "natflow" ],
+			"cgi-io": [ "exec" ],
+			"file": {
+				"/bin/cat /dev/natflow_ctl": [ "exec" ]
+			}
+		},
+		"write": {
+			"uci": [ "natflow" ]
+		}
+	}
+}

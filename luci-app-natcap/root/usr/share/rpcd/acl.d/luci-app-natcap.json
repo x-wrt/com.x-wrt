@@ -5,7 +5,6 @@
 			"uci": [ "natcapd" ],
 			"file": {
 				"/dev/natcap_ctl": [ "read" ],
-				"/dev/natflow_ctl": [ "read" ],
 				"/tmp/natcapd.txrx": [ "read" ],
 				"/tmp/xx.json": [ "read" ],
 				"/tmp/yy.json": [ "read" ],

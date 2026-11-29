@@ -1,0 +1,13 @@
+{
+	"admin/network/natflow": {
+		"title": "NATflow Forwarding",
+		"order": 80,
+		"action": {
+			"type": "view",
+			"path": "network/natflow"
+		},
+		"depends": {
+			"acl": [ "luci-app-natflow" ]
+		}
+	}
+}
