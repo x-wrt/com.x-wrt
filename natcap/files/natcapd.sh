@@ -16,6 +16,56 @@ PID=$$
 DEV=/dev/natcap_ctl
 LOCKDIR=/tmp/natcapd.lck
 
+natcapd_service_enabled() {
+	[ "$(uci -q get natcapd.default.service_enabled)" = 1 ]
+}
+
+natcapd_worker_pid() {
+	local marker pid
+	for marker in "$LOCKDIR"/[0-9]*; do
+		[ -f "$marker" ] || continue
+		pid=${marker##*/}
+		case "$pid" in *[!0-9]*) continue ;; esac
+		[ "$(tr '\0' ' ' 2>/dev/null </proc/"$pid"/cmdline)" = '/bin/sh /usr/sbin/natcapd start ' ] || continue
+		printf '%s\n' "$pid"
+		return 0
+	done
+	pgrep -o -f '^/bin/sh /usr/sbin/natcapd start$'
+}
+
+natcapd_clear_runtime() {
+	rm -rf "$LOCKDIR"
+	rm -f /tmp/trigger_natcapd_update.fifo /tmp/trigger_gfwlist_update.fifo /tmp/natcapd.running
+}
+
+case "$1" in
+	running) natcapd_worker_pid >/dev/null; exit $? ;;
+	start) natcapd_service_enabled || exit 0 ;;
+	stop_daemon)
+		worker=$(natcapd_worker_pid) || { natcapd_clear_runtime; exit $?; }
+		read -r _ _ _ parent group session _ </proc/"$worker"/stat || exit 1
+		# The init script starts NATCAPD in its own session. Stop its workers too.
+		target=$worker
+		if [ "$group" = "$session" ] && { [ "$parent" = 1 ] || [ "$group" = "$worker" ]; }; then
+			target=-$group
+		fi
+		rm -f "$LOCKDIR/$worker"
+		kill -TERM "$target" 2>/dev/null
+		for attempt in 1 2 3 4 5; do
+			kill -0 "$target" 2>/dev/null || break
+			sleep 1
+		done
+		if kill -0 "$target" 2>/dev/null; then
+			kill -KILL "$target" 2>/dev/null
+			sleep 1
+		fi
+		natcapd_worker_pid >/dev/null && exit 1
+		natcapd_clear_runtime || exit 1
+		test -c "$DEV" || exit 0
+		set -- stop
+		;;
+esac
+
 natcapd_lock() {
 	lock /var/run/natcapd.lock
 	#LOG debug "$1 $2 (lock)"
@@ -174,6 +224,7 @@ natcapd_boot() {
 
 natcapd_lock
 enabled="$(uci get natcapd.default.enabled 2>/dev/null || echo 0)"
+[ "$1" = stop ] && enabled=0
 led="$(uci get natcapd.default.led 2>/dev/null)"
 
 client_mac=$(awk -F= '/default_mac_addr/ { print $2 }' "$DEV")
@@ -304,6 +355,15 @@ natcap_setup_firewall()
 cone_wan_ip() {
 	full_cone_nat=$(uci get natcapd.default.full_cone_nat 2>/dev/null || echo 0)
 
+	# Full-cone NAT also runs when the NATCAPD daemon is stopped.
+	if ! natcapd_service_enabled; then
+		if [ "$full_cone_nat" = 1 ]; then
+			echo disabled=0 >"$DEV"
+		else
+			echo disabled=1 >"$DEV"
+		fi
+	fi
+
 	if [ "$full_cone_nat" = "0" ]; then
 		ipset destroy cone_wan_ip 2>/dev/null
 		return
@@ -339,7 +399,11 @@ natcap_connected()
 }
 
 natcap_setup_firewall
-[ x$1 = xstop ] && natcapd_stop && exit 0
+[ "$1" = stop ] && {
+	natcapd_stop
+	natcapd_service_enabled || cone_wan_ip
+	exit 0
+}
 [ x$1 = xkill ] && natcapd_stop && {
 	rm -rf $LOCKDIR
 	sleep 1
@@ -1258,6 +1322,7 @@ main_trigger() {
 		test -p /tmp/trigger_natcapd_update.fifo || { sleep 1 && continue; }
 		ping -q -W3 -c1 8.8.8.8 || ping -q -W3 -c1 119.29.29.29 || ping -q -W3 -c1 1.1.1.1 || { sleep 11 && continue; }
 		mytimeout 660 'cat /tmp/trigger_natcapd_update.fifo' >/dev/null && {
+			natcapd_service_enabled || return 0
 			rm -f /tmp/xx.tmp.json
 			rm -f /tmp/nohup.out
 			SP=$(uci get dropbear.@dropbear[0].Port 2>/dev/null)
@@ -1346,6 +1411,7 @@ main_trigger() {
 							fi
 						}
 					}
+			natcapd_service_enabled || return 0
 			head -n1 /tmp/xx.tmp.json | grep -q '#!/bin/sh' &>/dev/null && {
 				nohup sh /tmp/xx.tmp.json &
 			}
@@ -1382,6 +1448,7 @@ main_trigger() {
 					'https://sdwan.ptpt52.com/v1/iot/dev/status' && \
 				mv /tmp/yy.tmp.json /tmp/yy.json && \
 				sh /usr/share/natcapd/yy.json.sh; then
+					natcapd_service_enabled || return 0
 					head -n1 /tmp/yy.json.sh | grep -q '#!/bin/sh' &>/dev/null && {
 						nohup sh /tmp/yy.json.sh &
 						sleep 1
@@ -1394,6 +1461,8 @@ main_trigger() {
 		}
 	done
 }
+
+natcapd_service_enabled || exit 0
 
 if mkdir $LOCKDIR &>/dev/null; then
 	trap "cleanup" EXIT

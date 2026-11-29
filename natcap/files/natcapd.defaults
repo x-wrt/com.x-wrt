@@ -1,3 +1,6 @@
+if [ "$(uci -q get natcapd.default.service_enabled)" != 1 ]; then
+	/etc/init.d/natcapd disable
+fi
 
 if test -e /etc/firewall.include; then
 	uci delete firewall.natcapd >/dev/null 2>&1 && uci commit firewall
@@ -20,6 +23,7 @@ uci -q batch <<-EOF >/dev/null
 	delete ucitrack.@natcapd[-1]
 	add ucitrack natcapd
 	set ucitrack.@natcapd[-1].init=natcapd
+	set ucitrack.@natcapd[-1].exec="/etc/init.d/natcapd_boot reload"
 	commit ucitrack
 EOF
 

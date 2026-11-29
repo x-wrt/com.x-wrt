@@ -3,22 +3,75 @@
 
 START=95
 
-start() {
+extra_command "running" "Check if NATCAPD is running"
+extra_command "set_enabled" "Set NATCAPD service state (0 or 1)"
+
+with_service_lock() (
+	lock /var/run/natcapd-service.lock || exit 1
+	trap 'lock -u /var/run/natcapd-service.lock' EXIT
+	"$@"
+)
+
+stop_and_disable() {
+	local result=0
+	disable || result=$?
+	/usr/sbin/natcapd stop_daemon || result=$?
+	return "$result"
+}
+
+apply_state() {
+	[ "$(uci -q get natcapd.default.service_enabled)" = 1 ] || { stop_and_disable; return; }
+	enabled || return 0
 	SERVICE_DAEMONIZE=1 service_start /usr/sbin/natcapd start
-	echo start ok
+}
+
+start() {
+	with_service_lock apply_state
 }
 
 stop() {
-	/usr/sbin/natcapd stop
-	echo stop ok
+	with_service_lock /usr/sbin/natcapd stop_daemon
+}
+
+running() {
+	/usr/sbin/natcapd running
 }
 
 restart() {
-	echo restart
 	start
 }
 
 reload() {
-	echo reload
 	start
+}
+
+save_enabled() (
+	case "$1" in
+		0) ;;
+		1) test -c /dev/natcap_ctl || exit 1 ;;
+		*) exit 1 ;;
+	esac
+	# libuci also reads the shared delta directory when using a private savedir.
+	[ -z "$(uci -q changes natcapd)" ] || exit 1
+	local changes
+	changes=$(mktemp -d /tmp/natcapd-uci.XXXXXX) || exit 1
+	trap 'rm -rf "$changes"' EXIT
+	uci -q -t "$changes" set natcapd.default.service_enabled="$1" &&
+		uci -q -t "$changes" commit natcapd || exit 1
+	if [ "$1" = 1 ] && ! enabled; then
+		enable || exit 1
+		[ ! -x /etc/init.d/ucitrack ] || /etc/init.d/ucitrack reload
+	fi
+	apply_state
+)
+
+set_enabled() {
+	with_service_lock change_enabled "$1"
+}
+
+change_enabled() {
+	save_enabled "$1" && return 0
+	# A pending or failed UCI write must not leave the service active on opt-out.
+	[ "$1" != 0 ] || stop_and_disable
+	return 1
 }

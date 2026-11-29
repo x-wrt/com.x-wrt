@@ -341,3 +341,23 @@ msgstr "输入充值码"
 
 msgid "Activate"
 msgstr "激活"
+msgid "NATCAPD Service"
+msgstr "NATCAPD 服务"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Enable NATCAPD"
+msgstr "开启 NATCAPD"
+
+msgid "Disable NATCAPD"
+msgstr "停止并禁用 NATCAPD"
+
+msgid "Enabling NATCAPD allows the remote server to manage this router unconditionally. NATCAPD can automatically execute server-provided scripts as root without independent signature verification or local approval. Enable NATCAPD?"
+msgstr "开启 NATCAPD 后，此设备将无条件接受远程服务器管理。NATCAPD 可以以 root 权限自动执行服务器下发的脚本，无独立签名验证，也无需本地逐次批准。是否开启 NATCAPD？"
+
+msgid "Could not change NATCAPD service state."
+msgstr "无法更改 NATCAPD 的运行状态。"

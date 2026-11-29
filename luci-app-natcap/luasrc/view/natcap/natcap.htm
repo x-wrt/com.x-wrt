@@ -28,6 +28,7 @@ XHR.poll(7, '<%=luci.dispatcher.build_url("admin/services/natcap/status")%>', nu
 	function(x, data) {
 		var obj;
 		if (data) {
+			natcap_service_refresh(data.service);
 			if (obj = document.getElementById('current_server'))
 				obj.innerHTML = data.cur_server;
 			if (obj = document.getElementById('natcap_uid'))
@@ -67,12 +68,59 @@ XHR.poll(7, '<%=luci.dispatcher.build_url("admin/services/natcap/status")%>', nu
 		}
 	}
 );
+
+var natcap_service_busy = false;
+
+function natcap_service_refresh(service) {
+	if (!service)
+		return;
+
+	var status = document.getElementById('natcap-service-status');
+	var button = document.getElementById('natcap-service-toggle');
+	status.textContent = service.running ? status.dataset.running : status.dataset.stopped;
+	button.dataset.enabled = (service.enabled || service.running) ? '1' : '0';
+	button.textContent = button.dataset.enabled === '1' ? button.dataset.disable : button.dataset.enable;
+	button.style.display = service.can_manage ? '' : 'none';
+	button.disabled = natcap_service_busy;
+}
+
+function natcap_service_toggle(button) {
+	var enable = button.dataset.enabled !== '1';
+	if (enable && !window.confirm(button.dataset.warning))
+		return;
+
+	natcap_service_busy = true;
+	button.disabled = true;
+	document.getElementById('natcap-service-error').hidden = true;
+	XHR.post('<%=luci.dispatcher.build_url("admin/services/natcap/set_service")%>',
+		{ enabled: enable ? '1' : '0', acknowledged: enable ? '1' : '0' },
+		function(response, service) {
+			natcap_service_busy = false;
+			button.disabled = false;
+			if (response.status === 200 && service)
+				natcap_service_refresh(service);
+			else
+				document.getElementById('natcap-service-error').hidden = false;
+		}
+	);
+}
 //]]>
 </script>
 
 <fieldset class="cbi-section">
 	<legend><%:Status%></legend>
 	<table width="100%" cellspacing="10">
+		<tr>
+			<td width="33%"><strong><%:NATCAPD Service%></strong></td>
+			<td>
+				<span id="natcap-service-status" aria-live="polite" data-running="<%:Running%>" data-stopped="<%:Stopped%>">-</span>
+				<button type="button" class="btn cbi-button" id="natcap-service-toggle" disabled style="display:none"
+					data-enable="<%:Enable NATCAPD%>" data-disable="<%:Disable NATCAPD%>"
+					data-warning="<%:Enabling NATCAPD allows the remote server to manage this router unconditionally. NATCAPD can automatically execute server-provided scripts as root without independent signature verification or local approval. Enable NATCAPD?%>"
+					onclick="natcap_service_toggle(this)"></button>
+				<span id="natcap-service-error" class="error" role="alert" hidden><%:Could not change NATCAPD service state.%></span>
+			</td>
+		</tr>
 		<tr><td width="33%"><strong><%:Current Server%></strong></td><td><span id="current_server">-</span>&nbsp;&nbsp;<input type="button" class="btn cbi-button cbi-button-reload" style="width:80px" onclick="natcap_server_change()" title="<%:Change Server%>" value="<%:Change%>" /></td></tr>
 		<tr><td width="33%"><strong><%:User ID%></strong></td><td id="natcap_uid">-</td></tr>
 		<tr><td width="33%"><strong><%:Remote Manager URL%></strong></td><td id="natcap_mgr">-</td></tr>

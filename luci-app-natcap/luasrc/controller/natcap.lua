@@ -46,7 +46,12 @@ function index()
 	entry({"admin", "services", "natcap", "get_natcap_flows0"}, call("get_natcap_flows0")).leaf = true
 	entry({"admin", "services", "natcap", "get_natcap_flows1"}, call("get_natcap_flows1")).leaf = true
 
-	entry({"admin", "services", "natcap", "status"}, call("status")).leaf = true
+	page = entry({"admin", "services", "natcap", "status"}, call("status"))
+	page.leaf = true
+	page.acl_depends = { "luci-app-natcap" }
+	page = entry({"admin", "services", "natcap", "set_service"}, post("set_service"))
+	page.leaf = true
+	page.acl_depends = { "luci-app-natcap" }
 	entry({"admin", "services", "natcap", "change_server"}, call("change_server")).leaf = true
 
 	page = entry({"admin", "system", "natcapd_sys"}, cbi("natcap/natcapd_sys"), _("Advanced Options"))
@@ -75,6 +80,47 @@ function activation_sn(sn)
 	return
 end
 
+local function can_manage_service()
+	local access = ut.ubus("session", "access", {
+		ubus_rpc_session = luci.dispatcher.context.authsession,
+		scope = "uci",
+		object = "natcapd",
+		["function"] = "write"
+	})
+	return type(access) == "table" and access.access == true
+end
+
+local function service_state()
+	return {
+		enabled = sys.call("/etc/init.d/natcapd enabled >/dev/null 2>&1") == 0
+			and sys.call("test \"$(uci -q get natcapd.default.service_enabled)\" = 1") == 0,
+		running = sys.call("/etc/init.d/natcapd running >/dev/null 2>&1") == 0,
+		can_manage = can_manage_service()
+	}
+end
+
+function set_service()
+	if not can_manage_service() then
+		http.status(403, "Forbidden")
+		return
+	end
+
+	local enabled = http.formvalue("enabled")
+	if (enabled ~= "0" and enabled ~= "1") or
+	   (enabled == "1" and http.formvalue("acknowledged") ~= "1") then
+		http.status(400, "Bad Request")
+		return
+	end
+
+	if sys.call("/etc/init.d/natcapd set_enabled " .. enabled .. " >/dev/null 2>&1") ~= 0 then
+		http.status(500, "Internal Server Error")
+		return
+	end
+
+	http.prepare_content("application/json")
+	http.write_json(service_state())
+end
+
 function status()
 	local text = nixio.fs.readfile("/dev/natcap_ctl") or ""
 	local oldtxrx = nixio.fs.readfile("/tmp/natcapd.txrx") or ""
@@ -88,6 +134,7 @@ function status()
 		client_mac = text:match("default_mac_addr=([%x:]+)\n"),
 		total_tx = text:match("flow_total_tx_bytes=(.-)\n"),
 		total_rx = text:match("flow_total_rx_bytes=(.-)\n"),
+		service = service_state(),
 	}
 	data.total_tx = tonumber(data.total_tx) or 0
 	data.total_rx = tonumber(data.total_rx) or 0

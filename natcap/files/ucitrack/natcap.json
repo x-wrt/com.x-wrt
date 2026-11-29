@@ -1,4 +1,5 @@
 {
 	"config": "natcapd",
-	"init": "natcapd"
+	"init": "natcapd",
+	"exec": "/etc/init.d/natcapd_boot reload"
 }
