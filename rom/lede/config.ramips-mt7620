@@ -6664,6 +6664,7 @@ CONFIG_PACKAGE_luci-app-ledtrig-usbport=m
 # CONFIG_PACKAGE_luci-app-modemband is not set
 # CONFIG_PACKAGE_luci-app-mosquitto is not set
 CONFIG_PACKAGE_luci-app-mwan3=y
+CONFIG_PACKAGE_luci-app-natflow=y
 # CONFIG_PACKAGE_luci-app-natmap is not set
 # CONFIG_PACKAGE_luci-app-nextdns is not set
 # CONFIG_PACKAGE_luci-app-nlbwmon is not set
@@ -6673,6 +6674,7 @@ CONFIG_PACKAGE_luci-app-mwan3=y
 # CONFIG_PACKAGE_luci-app-olsr-services is not set
 # CONFIG_PACKAGE_luci-app-olsr-viz is not set
 # CONFIG_PACKAGE_luci-app-omcproxy is not set
+CONFIG_PACKAGE_luci-app-oneclick-vpn=y
 # CONFIG_PACKAGE_luci-app-openclash is not set
 CONFIG_PACKAGE_luci-app-openlist=m
 # CONFIG_PACKAGE_luci-app-openwisp is not set
@@ -7166,6 +7168,8 @@ CONFIG_PACKAGE_luci-i18n-ledtrig-usbport-zh-cn=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-yua is not set
 CONFIG_PACKAGE_luci-i18n-mwan3-zh-cn=y
 # CONFIG_PACKAGE_luci-i18n-mwan3-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-natflow-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-oneclick-vpn-zh-cn=y
 # CONFIG_PACKAGE_luci-i18n-openlist-ar is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-bg is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-bn is not set

@@ -309,6 +309,34 @@ exclude_modules()
 	echo $m
 }
 
+# Keep the split LuCI apps in older build templates that selected their
+# original components. Honor explicit settings for the new packages.
+ensure_builtin_package()
+{
+	local symbol="CONFIG_PACKAGE_$1"
+	grep -qE "^($symbol=|# $symbol is not set$)" .config ||
+		printf '%s=y\n' "$symbol" >> .config
+}
+
+if grep -qx 'CONFIG_PACKAGE_luci-app-natflow-users=y' .config ||
+   { grep -qx 'CONFIG_PACKAGE_luci-app-natcap=y' .config &&
+     grep -qx 'CONFIG_PACKAGE_natflow-boot=y' .config; }; then
+	ensure_builtin_package luci-app-natflow || exit 1
+fi
+
+if grep -qx 'CONFIG_PACKAGE_luci-app-natcap=y' .config &&
+   grep -qx 'CONFIG_PACKAGE_pptpd=y' .config; then
+	ensure_builtin_package luci-app-oneclick-vpn || exit 1
+fi
+
+if grep -qx 'CONFIG_LUCI_LANG_zh_Hans=y' .config; then
+	for app in natflow oneclick-vpn; do
+		if grep -qx "CONFIG_PACKAGE_luci-app-$app=y" .config; then
+			ensure_builtin_package "luci-i18n-$app-zh-cn" || exit 1
+		fi
+	done
+fi
+
 rm -rf /tmp/config_lede
 mkdir -p /tmp/config_lede/target-defaults /tmp/config_lede/target-mods /tmp/config_lede/results
 awk '/^CONFIG_TARGET_DEVICE_.*=y$/ {
