@@ -1,0 +1,6 @@
+config vpn 'main'
+	option openvpn '0'
+	option subnet '10.8.9.0/24'
+	option tap '0'
+	option ipv6 '0'
+	option pptpd '0'

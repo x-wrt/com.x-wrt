@@ -962,10 +962,6 @@ elif test -c $DEV; then
 	natcapd_unlock
 fi
 
-#reload pptpd
-test -f /usr/share/natcapd/natcapd.pptpd.sh && sh /usr/share/natcapd/natcapd.pptpd.sh
-#reload openvpn
-test -f /usr/share/natcapd/natcapd.openvpn.sh && sh /usr/share/natcapd/natcapd.openvpn.sh
 #reload cone_nat_unused
 test -f /usr/share/natcapd/natcapd.cone_nat_unused.sh && sh /usr/share/natcapd/natcapd.cone_nat_unused.sh init
 cone_wan_ip

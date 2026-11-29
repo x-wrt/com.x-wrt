@@ -1,0 +1,10 @@
+<fieldset class="cbi-section">
+	<legend><%:OpenVPN Client Profiles%></legend>
+	<% local url = luci.dispatcher.build_url("admin", "vpn", "oneclick_vpn", "download") %>
+	<a class="btn cbi-button" href="<%=url%>?proto=tcp4"><%:Download IPv4 TCP Profile%></a>
+	<a class="btn cbi-button" href="<%=url%>?proto=udp4"><%:Download IPv4 UDP Profile%></a>
+	<% if require("luci.model.uci").cursor():get("oneclick_vpn", "main", "ipv6") == "1" then %>
+		<a class="btn cbi-button" href="<%=url%>?proto=tcp6"><%:Download IPv6 TCP Profile%></a>
+		<a class="btn cbi-button" href="<%=url%>?proto=udp6"><%:Download IPv6 UDP Profile%></a>
+	<% end %>
+</fieldset>

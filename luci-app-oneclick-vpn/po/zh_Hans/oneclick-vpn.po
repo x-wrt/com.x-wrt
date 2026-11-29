@@ -1,0 +1,77 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "One-click VPN"
+msgstr "一键 VPN"
+
+msgid "VPN Settings"
+msgstr "VPN 设置"
+
+msgid "Enable NATCAPD if you want a VPN domain assigned automatically."
+msgstr "开启 NATCAPD 服务后可自动分配 VPN 域名。"
+
+msgid "Enable OpenVPN Server"
+msgstr "启用 OpenVPN 服务器"
+
+msgid "OpenVPN Client Endpoint"
+msgstr "OpenVPN 客户端连接地址"
+
+msgid "Leave this blank to use the automatically assigned VPN domain."
+msgstr "留空即可使用自动分配的 VPN 域名。"
+
+msgid "Enter the IP address or DNS name that clients can use to reach this router."
+msgstr "填写客户端可访问的路由器 IP 地址或域名。"
+
+msgid "OpenVPN Server Subnet"
+msgstr "OpenVPN 服务器网段"
+
+msgid "The TCP server uses this /24 subnet. The UDP server uses the next /24 subnet."
+msgstr "TCP 服务使用此 /24 网段，UDP 服务使用下一个 /24 网段。"
+
+msgid "Enter a /24 network address followed by an available /24 subnet."
+msgstr "请输入 /24 网络地址，并确保下一个 /24 网段可用。"
+
+msgid "OpenVPN TAP Mode"
+msgstr "OpenVPN TAP 模式"
+
+msgid "Enable OpenVPN IPv6 Server"
+msgstr "启用 OpenVPN IPv6 服务"
+
+msgid "OpenVPN Server"
+msgstr "OpenVPN 服务器"
+
+msgid "Install OpenVPN to configure the server."
+msgstr "安装 OpenVPN 后可配置服务器。"
+
+msgid "Enable PPTP Server"
+msgstr "启用 PPTP 服务器"
+
+msgid "PPTP Users"
+msgstr "PPTP 用户"
+
+msgid "PPTP Username"
+msgstr "PPTP 用户名"
+
+msgid "Unsupported characters in PPTP username."
+msgstr "PPTP 用户名包含不支持的字符。"
+
+msgid "Unsupported characters in PPTP password."
+msgstr "PPTP 密码包含不支持的字符。"
+
+msgid "OpenVPN Client Profiles"
+msgstr "OpenVPN 客户端配置"
+
+msgid "Download IPv4 TCP Profile"
+msgstr "下载 IPv4 TCP 配置"
+
+msgid "Download IPv4 UDP Profile"
+msgstr "下载 IPv4 UDP 配置"
+
+msgid "Download IPv6 TCP Profile"
+msgstr "下载 IPv6 TCP 配置"
+
+msgid "Download IPv6 UDP Profile"
+msgstr "下载 IPv6 UDP 配置"
+
+msgid "Configure one-click VPN"
+msgstr "配置一键 VPN"

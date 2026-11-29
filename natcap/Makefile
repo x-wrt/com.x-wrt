@@ -142,18 +142,7 @@ endef
 define Package/natcapd/install
 	$(Package/natcapd-mini/install)
 	$(INSTALL_DIR) $(1)/usr/share/natcapd
-	$(INSTALL_DATA) ./files/natcapd.pptpd.sh $(1)/usr/share/natcapd/natcapd.pptpd.sh
-	$(INSTALL_DATA) ./files/natcapd.openvpn.sh $(1)/usr/share/natcapd/natcapd.openvpn.sh
 	$(INSTALL_DATA) ./files/natcapd.cone_nat_unused.sh $(1)/usr/share/natcapd/natcapd.cone_nat_unused.sh
-	$(INSTALL_DIR) $(1)/usr/share/natcapd/openvpn
-	$(INSTALL_DATA) ./files/openvpn/client.conf $(1)/usr/share/natcapd/openvpn/client.conf
-	$(INSTALL_DATA) ./files/openvpn/client.key $(1)/usr/share/natcapd/openvpn/client.key
-	$(INSTALL_DATA) ./files/openvpn/client.crt $(1)/usr/share/natcapd/openvpn/client.crt
-	$(INSTALL_DATA) ./files/openvpn/dh2048.pem $(1)/usr/share/natcapd/openvpn/dh2048.pem
-	$(INSTALL_DATA) ./files/openvpn/ca.crt $(1)/usr/share/natcapd/openvpn/ca.crt
-	$(INSTALL_DATA) ./files/openvpn/server.crt $(1)/usr/share/natcapd/openvpn/server.crt
-	$(INSTALL_DATA) ./files/openvpn/server.key $(1)/usr/share/natcapd/openvpn/server.key
-	$(INSTALL_DATA) ./files/openvpn/ta.key $(1)/usr/share/natcapd/openvpn/ta.key
 endef
 
 define KernelPackage/natcap

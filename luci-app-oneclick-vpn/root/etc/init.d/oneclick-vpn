@@ -1,0 +1,30 @@
+#!/bin/sh /etc/rc.common
+
+START=96
+
+boot() {
+	local desired=0 applied=0 key present
+	[ "$(uci -q get oneclick_vpn.main.openvpn)" != 1 ] || desired=1
+	for key in network.oneclickvpn_tcp network.oneclickvpn_udp firewall.oneclickvpn_tcp \
+		firewall.oneclickvpn_udp firewall.oneclickvpn_tcp_masq firewall.oneclickvpn_udp_masq; do
+		present=0
+		uci -q get "$key" >/dev/null && present=1
+		[ "$desired" = "$present" ] || { start; return; }
+	done
+	[ "$(uci -q get oneclick_vpn.main.pptpd)" = 1 ] && desired=1 || desired=0
+	[ "$(uci -q get pptpd.pptpd.oneclick_vpn)" != 1 ] || applied=1
+	[ "$desired" = "$applied" ] || start
+}
+
+start() (
+	lock /var/run/oneclick-vpn.lock || exit 1
+	trap 'lock -u /var/run/oneclick-vpn.lock' EXIT
+	local result=0
+	sh /usr/share/oneclick-vpn/openvpn.sh apply || result=1
+	sh /usr/share/oneclick-vpn/pptpd.sh || result=1
+	exit "$result"
+)
+
+reload() {
+	start
+}

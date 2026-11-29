@@ -1,0 +1,11 @@
+{
+	"luci-app-oneclick-vpn": {
+		"description": "Configure one-click VPN",
+		"read": {
+			"uci": [ "oneclick_vpn" ]
+		},
+		"write": {
+			"uci": [ "oneclick_vpn" ]
+		}
+	}
+}

@@ -8,8 +8,7 @@
 				"/tmp/natcapd.txrx": [ "read" ],
 				"/tmp/xx.json": [ "read" ],
 				"/tmp/yy.json": [ "read" ],
-				"/usr/sbin/natcapd": [ "exec" ],
-				"/usr/share/natcapd/natcapd.openvpn.sh": [ "exec" ]
+				"/usr/sbin/natcapd": [ "exec" ]
 			}
 		},
 		"write": {

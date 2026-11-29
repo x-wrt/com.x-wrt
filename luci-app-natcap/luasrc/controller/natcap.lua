@@ -46,24 +46,8 @@ function index()
 	entry({"admin", "services", "natcap", "get_natcap_flows0"}, call("get_natcap_flows0")).leaf = true
 	entry({"admin", "services", "natcap", "get_natcap_flows1"}, call("get_natcap_flows1")).leaf = true
 
-	local vpn_clients = {
-		{ name = "get_openvpn_client", action = "gen_client", filename = "natcap-client-tcp.ovpn" },
-		{ name = "get_openvpn_client_udp", action = "gen_client_udp", filename = "natcap-client-udp.ovpn" },
-		{ name = "get_openvpn_client6", action = "gen_client6", filename = "natcap-client-tcp6.ovpn" },
-		{ name = "get_openvpn_client6_udp", action = "gen_client6_udp", filename = "natcap-client-udp6.ovpn" },
-	}
-
-	for _, v in ipairs(vpn_clients) do
-		entry({"admin", "services", "natcap", v.name}, call("get_openvpn_client_handler")).leaf = true
-	end
-
 	entry({"admin", "services", "natcap", "status"}, call("status")).leaf = true
 	entry({"admin", "services", "natcap", "change_server"}, call("change_server")).leaf = true
-
-	page = entry({"admin", "vpn", "natcapd_vpn"}, cbi("natcap/natcapd_vpn"), _("One-click VPN"))
-	page.i18n = "natcap"
-	page.dependent = true
-	page.acl_depends = { "luci-app-natcap" }
 
 	page = entry({"admin", "system", "natcapd_sys"}, cbi("natcap/natcapd_sys"), _("Advanced Options"))
 	page.i18n = "natcap"
@@ -111,7 +95,6 @@ function status()
 		data.client_mac = data.client_mac:gsub(":", "")
 		data.uid = data.client_mac .. "-" .. (data.uhash or "")
 		data.mgr = "https://" .. string.lower(data.client_mac) .. ".x-wrt.dev/"
-		data.domain = string.lower(data.client_mac) .. ".dns.x-wrt.com"
 	end
 	data.client_mac = nil
 	data.uhash = nil
@@ -163,26 +146,6 @@ function get_natcap_flows1()
 	local from = os.date("%Y%m%d", os.time({year=now.year, month=now.month-1, day=1}))
 	local to = os.date("%Y%m%d", os.time({year=now.year, month=now.month, day=0}))
 	handle_get_flows("get_flows1", from, to)
-end
-
-function get_openvpn_client_handler()
-	local req = luci.dispatcher.context.requestpath
-	local req_name = req[#req]
-
-	local vpn_clients = {
-		get_openvpn_client = { action = "gen_client", filename = "natcap-client-tcp.ovpn" },
-		get_openvpn_client_udp = { action = "gen_client_udp", filename = "natcap-client-udp.ovpn" },
-		get_openvpn_client6 = { action = "gen_client6", filename = "natcap-client-tcp6.ovpn" },
-		get_openvpn_client6_udp = { action = "gen_client6_udp", filename = "natcap-client-udp6.ovpn" },
-	}
-
-	local client = vpn_clients[req_name]
-	if client then
-		local reader = ltn12_popen("sh /usr/share/natcapd/natcapd.openvpn.sh " .. client.action)
-		http.header('Content-Disposition', 'attachment; filename="' .. client.filename .. '"')
-		http.prepare_content("application/x-openvpn-profile")
-		luci.ltn12.pump.all(reader, http.write)
-	end
 end
 
 function ltn12_popen(command)
