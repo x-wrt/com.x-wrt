@@ -116,6 +116,50 @@ natcapd_trigger()
 	return $?
 }
 
+clear_config_ipset() {
+	# Referenced sets cannot be destroyed, but their entries can be flushed.
+	ipset destroy "$1" 2>/dev/null && return 0
+	ipset -n list "$1" >/dev/null 2>&1 || return 0
+	ipset flush "$1"
+}
+
+reset_config_ipset() {
+	local name="$1"
+	shift
+	ipset -n list "$name" >/dev/null 2>&1 || ipset -! create "$name" "$@" || return 1
+	ipset flush "$name"
+}
+
+load_config_ipset() {
+	local name="$1" entries="$2" entry
+	shift 2
+	if [ -z "$entries" ]; then
+		clear_config_ipset "$name"
+		return
+	fi
+
+	reset_config_ipset "$name" "$@" || return 1
+	for entry in $entries; do
+		ipset -! add "$name" "$entry"
+	done
+}
+
+load_client_filter() {
+	local key="$1" mode="$2" name="$3" entries="$4" type="$5"
+	case "$mode" in
+		allow) mode=1 ;;
+		deny) mode=2 ;;
+		*)
+			echo "$key=0" >>"$DEV"
+			clear_config_ipset "$name"
+			return
+			;;
+	esac
+
+	load_config_ipset "$name" "$entries" "$type" hashsize 64 maxelem 1024
+	echo "$key=$mode" >>"$DEV"
+}
+
 natcapd_stop()
 {
 	echo stop
@@ -125,8 +169,8 @@ natcapd_stop()
 	echo cn_domain_clean >>$DEV
 	echo server1_use_peer=0 >$DEV
 
-	ipset destroy natcap_proxy_iplist >/dev/null 2>&1
-	ipset destroy localiplist >/dev/null 2>&1
+	clear_config_ipset natcap_proxy_iplist
+	clear_config_ipset localiplist
 
 	debug=$(uci get natcapd.default.debug 2>/dev/null || echo 3)
 	udp_seq_lock=$(uci get natcapd.default.udp_seq_lock 2>/dev/null || echo 0)
@@ -458,8 +502,7 @@ add_list_begin () {
 	if [ "$1" == "0" ]; then
 		ipset -n list $2 &>/dev/null || ipset -! create $2 nethash hashsize 1024 maxelem 65536
 	else
-		ipset destroy $2 2>/dev/null
-		ipset -! create $2 nethash hashsize 1024 maxelem 65536
+		reset_config_ipset "$2" nethash hashsize 1024 maxelem 65536
 	fi
 	ipset save $2 | grep "^add " >/tmp/add_${2}.${PID}.set
 }
@@ -484,18 +527,12 @@ add_list_commit () {
 			ipset flush ${2} &>/dev/null
 			ipset restore -f /tmp/add_${2}.${PID}.set.tmp
 		else
-			ipset destroy ${2}
+			clear_config_ipset "$2"
 		fi
 	fi
 	rm -f /tmp/add_${2}.${PID}.set /tmp/add_${2}.${PID}.set.tmp
 }
 
-add_gfw_udp_port_list () {
-	ipset -! add gfw_udp_port_list0 $1
-}
-add_app_list () {
-	ipset -! add app_list0 $1
-}
 add_knocklist () {
 	ipset -! add knocklist $1
 }
@@ -820,31 +857,10 @@ elif test -c $DEV; then
 		cniplist_set=/usr/share/natcapd/local.set
 	fi
 
-	ipset destroy dnsdroplist &>/dev/null
-	if test -n "$dnsdroplist"; then
-		ipset -n list dnsdroplist &>/dev/null || ipset -! create dnsdroplist nethash hashsize 64 maxelem 1024
-		for d in $dnsdroplist; do
-			ipset -! add dnsdroplist $d
-		done
-	fi
-
-	ipset destroy gfw_udp_port_list0 &>/dev/null
-	if test -n "$gfw_udp_port_list"; then
-		ipset -n list gfw_udp_port_list0 &>/dev/null || ipset -! create gfw_udp_port_list0 bitmap:port range 0-65535
-	fi
-
-	ipset destroy app_list0 &>/dev/null
-	if test -n "$app_list"; then
-		ipset -n list app_list0 &>/dev/null || ipset -! create app_list0 hash:net,port hashsize 1024 maxelem 65536
-	fi
-
-	ipset destroy app_bypass_list &>/dev/null
-	if test -n "$app_bypass_list"; then
-		ipset -n list app_bypass_list &>/dev/null || ipset -! create app_bypass_list hash:net,port hashsize 1024 maxelem 65536
-		for a in $app_bypass_list; do
-			ipset -! add app_bypass_list $a
-		done
-	fi
+	load_config_ipset dnsdroplist "$dnsdroplist" nethash hashsize 64 maxelem 1024
+	load_config_ipset gfw_udp_port_list0 "$gfw_udp_port_list" bitmap:port range 0-65535
+	load_config_ipset app_list0 "$app_list" hash:net,port hashsize 1024 maxelem 65536
+	load_config_ipset app_bypass_list "$app_bypass_list" hash:net,port hashsize 1024 maxelem 65536
 
 	ipset -n list knocklist &>/dev/null || ipset -! create knocklist iphash hashsize 64 maxelem 1024
 	ipset -n list bypasslist &>/dev/null || ipset -! create bypasslist nethash hashsize 1024 maxelem 65536
@@ -852,21 +868,13 @@ elif test -c $DEV; then
 		ipset -! add bypasslist $d
 	done
 
-	ipset destroy natcap_proxy_iplist >/dev/null 2>&1
-	ipset destroy localiplist >/dev/null 2>&1
-	if test -n "$proxy_iplist"; then
-		ipset -! create natcap_proxy_iplist nethash hashsize 64 maxelem 1024
-		for n in $proxy_iplist; do
-			ipset -! add natcap_proxy_iplist "$n"
-		done
-	fi
+	load_config_ipset natcap_proxy_iplist "$proxy_iplist" nethash hashsize 64 maxelem 1024
 
-	if ipset -n list natcap_proxy_iplist >/dev/null 2>&1; then
-		echo 'create localiplist hash:net family inet hashsize 4096 maxelem 65536' >/tmp/localiplist.set
+	if [ -z "$proxy_iplist" ] || ! ipset -n list natcap_proxy_iplist >/dev/null 2>&1; then
+		clear_config_ipset localiplist
+	elif reset_config_ipset localiplist hash:net family inet hashsize 4096 maxelem 65536; then
 		(ip route | grep -o '\([0-9]\{1,3\}\)\.\([0-9]\{1,3\}\)\.\([0-9]\{1,3\}\)\.\([0-9]\{1,3\}\)/[0-9]\{1,2\}'; \
-		cat /usr/share/natcapd/local.set) | sort | uniq | sed 's/^/add localiplist /' >>/tmp/localiplist.set
-		ipset restore -f /tmp/localiplist.set
-		rm -f /tmp/localiplist.set
+		cat /usr/share/natcapd/local.set) | sort -u | sed 's/^/add localiplist /' | ipset restore
 		natcap_connected localiplist
 	fi
 
@@ -899,37 +907,8 @@ elif test -c $DEV; then
 	echo htp_confusion_host=$htp_confusion_host >>$DEV
 	echo cnipwhitelist_mode=$cnipwhitelist_mode >>$DEV
 
-	test -n "$maclist" && {
-		ipset -n list natcap_maclist &>/dev/null || ipset -! create natcap_maclist machash hashsize 64 maxelem 1024
-		ipset flush natcap_maclist
-		for m in $maclist; do
-			ipset -! add natcap_maclist $m
-		done
-	}
-	if [ x"$macfilter" == xallow ]; then
-		echo macfilter=1 >>$DEV
-	elif [ x"$macfilter" == xdeny ]; then
-		echo macfilter=2 >>$DEV
-	else
-		echo macfilter=0 >>$DEV
-		ipset destroy natcap_maclist &>/dev/null
-	fi
-
-	test -n "$iplist" && {
-		ipset -n list natcap_iplist &>/dev/null || ipset -! create natcap_iplist nethash hashsize 64 maxelem 1024
-		ipset flush natcap_iplist
-		for n in $iplist; do
-			ipset -! add natcap_iplist $n
-		done
-	}
-	if [ x"$ipfilter" == xallow ]; then
-		echo ipfilter=1 >>$DEV
-	elif [ x"$ipfilter" == xdeny ]; then
-		echo ipfilter=2 >>$DEV
-	else
-		echo ipfilter=0 >>$DEV
-		ipset destroy natcap_iplist &>/dev/null
-	fi
+	load_client_filter macfilter "$macfilter" natcap_maclist "$maclist" machash
+	load_client_filter ipfilter "$ipfilter" natcap_iplist "$iplist" nethash
 
 	opt="o"
 	[ "x$enable_encryption" = x1 ] && opt='e'
@@ -970,13 +949,6 @@ elif test -c $DEV; then
 		add_list_file gfwlist1 $g
 	done
 	add_list_commit 1 gfwlist1
-
-	for g in $gfw_udp_port_list; do
-		add_gfw_udp_port_list $g
-	done
-	for a in $app_list; do
-		add_app_list $a
-	done
 
 	rm -f /tmp/dnsmasq*.d/custom-domains.bypasslist.dnsmasq.conf
 	mkdir -p /tmp/dnsmasq.d
