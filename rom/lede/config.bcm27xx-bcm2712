@@ -67,7 +67,7 @@ CONFIG_TARGET_MULTI_PROFILE=y
 # CONFIG_TARGET_ALL_PROFILES is not set
 CONFIG_TARGET_PER_DEVICE_ROOTFS=y
 CONFIG_TARGET_DEVICE_bcm27xx_bcm2712_DEVICE_rpi-5=y
-CONFIG_TARGET_DEVICE_PACKAGES_bcm27xx_bcm2712_DEVICE_rpi-5="apk-openssl aria2 aria2-openssl brcmfmac-firmware-usb brcmfmac-nvram-43455-sdio ca-bundle chat cloudflared comgt comgt-ncm curl cypress-firmware-43455-sdio dawn gre ip-bridge iptables-mod-dhcpmac iptables-mod-dnetmap jool-tools-netfilter kmod-bonding kmod-brcmfmac kmod-brcmutil kmod-crypto-acompress kmod-crypto-cbc kmod-crypto-chacha20poly1305 kmod-crypto-deflate kmod-crypto-des kmod-crypto-echainiv kmod-crypto-md5 kmod-dax kmod-dm kmod-dnsresolver kmod-fs-exfat kmod-fs-ksmbd kmod-fs-msdos kmod-fs-netfs kmod-fs-nfs kmod-fs-nfs-common kmod-fs-nfs-v4 kmod-fs-ntfs kmod-fs-smbfs-common kmod-fuse kmod-hwmon-pwmfan kmod-inet-diag kmod-ip6-vti kmod-ipsec kmod-ipsec4 kmod-ipsec6 kmod-ipt-dhcpmac kmod-ipt-dnetmap kmod-ip-vti kmod-jool-netfilter kmod-l2tp kmod-lib-raid6 kmod-lib-xor kmod-lib-zlib-deflate kmod-lib-zlib-inflate kmod-md-mod kmod-md-raid0 kmod-md-raid1 kmod-md-raid10 kmod-md-raid456 kmod-mmc kmod-nat46 kmod-net-selftests kmod-nls-ucs2-utils kmod-oid-registry kmod-ovpn-backports kmod-phylink kmod-phy-microchip kmod-pppol2tp kmod-qmi-wwan-q kmod-thermal kmod-usb2 kmod-usb3 kmod-usb-ehci kmod-usbip kmod-usbip-client kmod-usb-net kmod-usb-net-asix-ax88179 kmod-usb-net-cdc-ether kmod-usb-net-cdc-mbim kmod-usb-net-cdc-ncm kmod-usb-net-huawei-cdc-ncm kmod-usb-net-ipheth kmod-usb-net-lan78xx kmod-usb-net-qmi-wwan kmod-usb-net-rndis kmod-usb-ohci kmod-usb-printer kmod-usb-serial kmod-usb-serial-cp210x kmod-usb-serial-option kmod-usb-serial-pl2303 kmod-usb-serial-qualcomm kmod-usb-serial-wwan kmod-usb-storage kmod-usb-storage-extras kmod-usb-storage-uas kmod-usb-wdm kmod-usb-xhci-hcd kmod-xfrm-interface ksmbd-server libaio libcares libcurl libdevmapper libexpat libgcrypt libgmp libgpg-error libimobiledevice libimobiledevice-glue libimobiledevice-utils libkmod liblz4 liblzo libminiupnpc libnatpmp libnghttp2 libnl libnl-cli libnl-core libnl-genl libnl-nf libnl-route libopenssl libopenssl-conf libopenssl-devcrypto libopenssl-legacy libpci libpcre2 libplist libqrencode libsqlite3 libssh2 libtatsu libuci-lua libudev-zero libusb-1.0 libusbmuxd libxml2 luci-app-aria2 luci-app-cloudflare-tunnel luci-app-dawn luci-app-ksmbd luci-app-openlist luci-app-p910nd luci-app-tailscale-community luci-app-usteer luci-app-zerotier luci-i18n-aria2-zh-cn luci-i18n-dashboard-zh-cn luci-i18n-dawn-zh-cn luci-i18n-ksmbd-zh-cn luci-i18n-p910nd-zh-cn luci-i18n-tailscale-community-zh-cn luci-i18n-usteer-zh-cn luci-i18n-zerotier-zh-cn luci-mod-dashboard luci-nginx luci-proto-3g luci-proto-gre luci-proto-mbim luci-proto-ncm luci-proto-openvpn luci-proto-qmi luci-proto-relay luci-proto-vti luci-proto-wireguard luci-proto-xfrm luci-theme-argon lvm2 mdadm minicom nfs-utils nginx-mod-luci nginx-mod-ubus nginx-ssl nginx-ssl-util openlist openvpn-openssl p910nd-helper p910nd-xwrt pciids pciutils ppp-mod-pppol2tp printer-support proto-bonding qrencode quectel-cm relayd sendip tailscale tc-tiny umbim uqmi usbids usb-modeswitch usbmuxd usbutils uwsgi uwsgi-cgi-plugin uwsgi-luci-support uwsgi-syslog-plugin vti webui-aria2 wget-ssl wireguard-tools wpad-openssl wsdd2 wwan xfrm xl2tpd zerotier"
+CONFIG_TARGET_DEVICE_PACKAGES_bcm27xx_bcm2712_DEVICE_rpi-5="apk-openssl aria2 aria2-openssl brcmfmac-firmware-usb brcmfmac-nvram-43455-sdio ca-bundle chat cloudflared comgt comgt-ncm curl cypress-firmware-43455-sdio dawn gre ip-bridge iptables-mod-dhcpmac iptables-mod-dnetmap jool-tools-netfilter kmod-bonding kmod-brcmfmac kmod-brcmutil kmod-crypto-acompress kmod-crypto-cbc kmod-crypto-chacha20poly1305 kmod-crypto-deflate kmod-crypto-des kmod-crypto-echainiv kmod-crypto-md5 kmod-dax kmod-dm kmod-dnsresolver kmod-fs-exfat kmod-fs-ksmbd kmod-fs-msdos kmod-fs-netfs kmod-fs-nfs kmod-fs-nfs-common kmod-fs-nfs-v4 kmod-fs-ntfs kmod-fs-smbfs-common kmod-fuse kmod-hwmon-pwmfan kmod-inet-diag kmod-ip6-vti kmod-ipsec kmod-ipsec4 kmod-ipsec6 kmod-ipt-dhcpmac kmod-ipt-dnetmap kmod-ip-vti kmod-jool-netfilter kmod-l2tp kmod-lib-raid6 kmod-lib-xor kmod-lib-zlib-deflate kmod-lib-zlib-inflate kmod-md-mod kmod-md-raid0 kmod-md-raid1 kmod-md-raid10 kmod-md-raid456 kmod-mmc kmod-nat46 kmod-net-selftests kmod-nls-ucs2-utils kmod-oid-registry kmod-ovpn-backports kmod-phylink kmod-phy-microchip kmod-pppol2tp kmod-qmi-wwan-q kmod-thermal kmod-usb2 kmod-usb3 kmod-usb-ehci kmod-usbip kmod-usbip-client kmod-usb-net kmod-usb-net-asix-ax88179 kmod-usb-net-cdc-ether kmod-usb-net-cdc-mbim kmod-usb-net-cdc-ncm kmod-usb-net-huawei-cdc-ncm kmod-usb-net-ipheth kmod-usb-net-lan78xx kmod-usb-net-qmi-wwan kmod-usb-net-rndis kmod-usb-ohci kmod-usb-printer kmod-usb-serial kmod-usb-serial-cp210x kmod-usb-serial-option kmod-usb-serial-pl2303 kmod-usb-serial-qualcomm kmod-usb-serial-wwan kmod-usb-storage kmod-usb-storage-extras kmod-usb-storage-uas kmod-usb-wdm kmod-usb-xhci-hcd kmod-xfrm-interface ksmbd-server libaio libcares libcurl libdevmapper libexpat libgcrypt libgmp libgpg-error libimobiledevice libimobiledevice-glue libimobiledevice-utils libkmod liblz4 liblzo libminiupnpc libnatpmp libnghttp2 libnl libnl-cli libnl-core libnl-genl libnl-nf libnl-route libopenssl libopenssl-conf libopenssl-devcrypto libopenssl-legacy libpci libpcre2 libplist libqrencode libsqlite3 libssh2 libtatsu libuci-lua libudev-zero libusb-1.0 libusbmuxd libxml2 luci-app-aria2 luci-app-cloudflare-tunnel luci-app-dawn luci-app-ksmbd luci-app-openlist luci-app-p910nd luci-app-tailscale-community luci-app-usteer luci-app-zerotier luci-i18n-aria2-zh-cn luci-i18n-dashboard-zh-cn luci-i18n-dawn-zh-cn luci-i18n-ksmbd-zh-cn luci-i18n-p910nd-zh-cn luci-i18n-tailscale-community-zh-cn luci-i18n-usteer-zh-cn luci-i18n-zerotier-zh-cn luci-mod-dashboard luci-nginx luci-proto-3g luci-proto-gre luci-proto-mbim luci-proto-ncm luci-proto-openvpn luci-proto-qmi luci-proto-relay luci-proto-vti luci-proto-wireguard luci-proto-xfrm luci-theme-argon lvm2 mdadm minicom nfs-utils nginx-mod-luci nginx-mod-ubus nginx-ssl nginx-ssl-util openlist openvpn-openssl p910nd-helper p910nd-xwrt pciids pciutils ppp-mod-pppol2tp printer-support proto-bonding qrencode quectel-cm relayd sendip tailscale tc-tiny umbim uqmi usbids usb-modeswitch usbmuxd usbutils ustp uwsgi uwsgi-cgi-plugin uwsgi-luci-support uwsgi-syslog-plugin vti webui-aria2 wget-ssl wireguard-tools wpad-openssl wsdd2 wwan xfrm xl2tpd zerotier"
 # end of Target Devices
 
 CONFIG_HAS_SUBTARGETS=y
@@ -140,6 +140,8 @@ CONFIG_DEFAULT_uclient-fetch=y
 CONFIG_MODULE_DEFAULT_uclient-fetch=y
 CONFIG_DEFAULT_urandom-seed=y
 CONFIG_MODULE_DEFAULT_urandom-seed=y
+CONFIG_DEFAULT_ustp=y
+CONFIG_MODULE_DEFAULT_ustp=y
 CONFIG_DEFAULT_video-support=y
 CONFIG_MODULE_DEFAULT_video-support=y
 CONFIG_DEFAULT_wpad-basic-mbedtls=y
@@ -472,7 +474,7 @@ CONFIG_TARGET_INIT_CMD="/sbin/init"
 CONFIG_TARGET_INIT_SUPPRESS_STDERR=y
 CONFIG_VERSIONOPT=y
 CONFIG_VERSION_DIST="X-WRT"
-CONFIG_VERSION_NUMBER="26.10_b202611291019"
+CONFIG_VERSION_NUMBER="26.10_b202612011010"
 CONFIG_VERSION_CODE="Stonking"
 CONFIG_VERSION_REPO="http://downloads.openwrt.org/snapshots"
 CONFIG_VERSION_HOME_URL="https://x-wrt.com/"
@@ -3454,7 +3456,7 @@ CONFIG_PACKAGE_kmod-hwmon-pwmfan=m
 #
 # I2C support
 #
-# CONFIG_PACKAGE_kmod-bcm27xx-i2c is not set
+CONFIG_PACKAGE_kmod-bcm27xx-i2c=m
 # CONFIG_PACKAGE_kmod-i2c-algo-bit is not set
 # CONFIG_PACKAGE_kmod-i2c-algo-pca is not set
 # CONFIG_PACKAGE_kmod-i2c-algo-pcf is not set
@@ -4166,6 +4168,7 @@ CONFIG_PACKAGE_kmod-sound-core=m
 CONFIG_PACKAGE_kmod-sound-soc-core=m
 # CONFIG_PACKAGE_kmod-sound-soc-dmic is not set
 # CONFIG_PACKAGE_kmod-sound-soc-es8316 is not set
+CONFIG_PACKAGE_kmod-sound-soc-hdmi-codec=m
 # CONFIG_PACKAGE_kmod-sound-soc-simple-card is not set
 # CONFIG_PACKAGE_kmod-sound-soc-spdif is not set
 # CONFIG_PACKAGE_kmod-sound-soc-wm8960 is not set
@@ -4297,6 +4300,7 @@ CONFIG_PACKAGE_kmod-drm-dma-helper=m
 # CONFIG_PACKAGE_kmod-drm-dw-mipi-dsi2 is not set
 CONFIG_PACKAGE_kmod-drm-exec=m
 CONFIG_PACKAGE_kmod-drm-kms-helper=m
+CONFIG_PACKAGE_kmod-drm-mipi-dsi=m
 # CONFIG_PACKAGE_kmod-drm-panel-mipi-dbi is not set
 # CONFIG_PACKAGE_kmod-drm-panel-simple is not set
 # CONFIG_PACKAGE_kmod-drm-panel-tc358762 is not set
@@ -4316,15 +4320,16 @@ CONFIG_PACKAGE_kmod-fb-sys-fops=m
 CONFIG_PACKAGE_kmod-fb-sys-ram=m
 # CONFIG_PACKAGE_kmod-fb-tft is not set
 # CONFIG_PACKAGE_kmod-fb-tft-ili9486 is not set
-CONFIG_PACKAGE_kmod-media-controller=m
-CONFIG_PACKAGE_kmod-video-core=m
+CONFIG_PACKAGE_kmod-hdmi=m
 # CONFIG_PACKAGE_kmod-isp-bcm2835 is not set
+CONFIG_PACKAGE_kmod-media-controller=m
 # CONFIG_PACKAGE_kmod-rp1-cfe is not set
 CONFIG_PACKAGE_kmod-rp1-cfe-downstream=m
 CONFIG_PACKAGE_kmod-rp1-hevc-dec=m
 # CONFIG_PACKAGE_kmod-rpi-panel-7inch-touchscreen is not set
 # CONFIG_PACKAGE_kmod-rpi-panel-attiny-regulator is not set
 # CONFIG_PACKAGE_kmod-v4l2loopback is not set
+CONFIG_PACKAGE_kmod-video-core=m
 # CONFIG_PACKAGE_kmod-vc-sm-cma is not set
 # CONFIG_PACKAGE_kmod-vchiq-mmal-bcm2835 is not set
 CONFIG_PACKAGE_kmod-video-async=m
@@ -8759,7 +8764,7 @@ CONFIG_PACKAGE_umdns=y
 # CONFIG_PACKAGE_usbip is not set
 # CONFIG_PACKAGE_uspotfilter is not set
 CONFIG_PACKAGE_usteer=y
-# CONFIG_PACKAGE_ustp is not set
+CONFIG_PACKAGE_ustp=m
 # CONFIG_PACKAGE_v2ray-core is not set
 # CONFIG_PACKAGE_vallumd is not set
 # CONFIG_PACKAGE_vnstat2 is not set
