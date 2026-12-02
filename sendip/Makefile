@@ -9,16 +9,17 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sendip
 PKG_VERSION:=2.5
-PKG_RELEASE:=3
-PKG_TAG:=20261122
+PKG_RELEASE:=4
+PKG_TAG:=20261202
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-r1-$(PKG_TAG).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/ptpt52/sendip/tar.gz/$(PKG_TAG)?
-PKG_HASH:=26cf44cb4bf9fcf7a1bf4a3609f1cb618d437a79f77ffe892c18802a4871a801
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-$(PKG_TAG).tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/ptpt52/sendip/tar.gz/refs/tags
+PKG_SOURCE_URL_FILE:=$(PKG_TAG)
+PKG_HASH:=060a5df8b902a7862bb424ca65b6153ab03c8f55df38f4301eef0e76194e661b
 
 PKG_MAINTAINER:=Chen Minqiang <ptpt52@gmail.com>
 PKG_LICENSE:=GPL-2.0
-PKG_LICENSE_FILES:=COPYING
+PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_FLAGS:=no-mips16 no-lto
 
