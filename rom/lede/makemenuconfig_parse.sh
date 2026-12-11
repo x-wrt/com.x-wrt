@@ -9,7 +9,7 @@ nfs="kmod-dnsresolver \
      kmod-fs-nfs-v4 \
      nfs-utils"
 
-lucibond="luci-proto-bonding proto-bonding kmod-bonding"
+lucibond="kmod-bonding"
 
 lucistd="luci \
 		 luci-ssl \
