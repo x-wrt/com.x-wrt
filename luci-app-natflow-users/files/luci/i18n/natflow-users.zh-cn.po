@@ -97,8 +97,8 @@ msgstr "启用"
 msgid "Per-client traffic shaping rules"
 msgstr "按客户端流量整形规则"
 
-msgid "Set bandwidth limits for specific client IP addresses or ranges. Each matching client is limited by the rule that matches it."
-msgstr "为指定客户端 IP 地址或范围设置带宽限制。每个匹配的客户端按对应规则进行限速。"
+msgid "Each IP uses its first matching rule. Accelerated connections pick up new limits at the next flow check. Removing a per-client limit leaves group rules in effect."
+msgstr "每个 IP 按首条匹配的规则单独限速。已加速的连接在下次保活检查时应用新增限速。解除单用户限速后，分组规则仍然有效。"
 
 msgid "Control which websites selected clients can access."
 msgstr "控制指定客户端可以访问的网站。"
@@ -120,6 +120,9 @@ msgstr "设备信息"
 
 msgid "Connection"
 msgstr "连接"
+
+msgid "Rates are 2-second averages shown after a delay. ≥ indicates a lower bound when an IP address reaches the reporting limit."
+msgstr "速率为延迟显示的 2 秒平均值。某个 IP 的速率达到上报上限时，≥ 表示实际速率至少为显示值。"
 
 msgid "Traffic (RX / TX)"
 msgstr "流量（接收 / 发送）"

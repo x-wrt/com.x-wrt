@@ -324,6 +324,13 @@ local function get_access_type(ifname)
 	end
 end
 
+-- The kernel caps each IP and direction separately. A sum above this
+-- threshold can still be exact when no individual address hit the cap.
+local function mark_capped_rates(entry, rx, tx)
+	if rx == 4294967295 then entry.rx_speed_capped = true end
+	if tx == 4294967295 then entry.tx_speed_capped = true end
+end
+
 local function parse_user_line(line, mac_to_host, ip_to_host)
 	local ip, mac, auth_type, auth_status, rule_id, idle_time, rx_pkts, rx_bytes, tx_pkts, tx_bytes, rx_speed_pkts, rx_speed_bytes, tx_speed_pkts, tx_speed_bytes, ifname =
 		line:match("^([^,]+),([^,]+),([^,]+),([^,]+),(%d+),(%d+),(%d+):(%d+),(%d+):(%d+),(%d+):(%d+),(%d+):(%d+),?(.*)$")
@@ -452,6 +459,7 @@ local methods = {
 			for _, line in ipairs(userinfo) do
 				local entry = parse_user_line(line, mac_to_host, ip_to_host)
 				if entry then
+					mark_capped_rates(entry, entry.rx_speed_bytes, entry.tx_speed_bytes)
 					entry.is_ipv6 = nil
 					users[#users + 1] = entry
 				end
@@ -559,6 +567,7 @@ local methods = {
 						entry.tx_speed_bytes = entry.tx_speed_bytes + tx_speed_bytes
 					end
 
+					mark_capped_rates(entry, rx_speed_bytes, tx_speed_bytes)
 					local target_ips = is_ipv6 and entry.ip6 or entry.ip
 					local exists = false
 					for _, existing_ip in ipairs(target_ips) do

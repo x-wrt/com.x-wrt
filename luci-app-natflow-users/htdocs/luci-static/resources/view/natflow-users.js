@@ -55,9 +55,9 @@ function allowUser(ips, ev) {
 	handleRPCAction(callAllowUser, ips, ev, _('Failed to allow user.'), _('Failed to allow user: %s'));
 }
 
-function rate(n) {
-	n = (n || 0).toFixed(2);
-	return '%1024.2mbit/s (%1024.2mB/s)'.format(n * 8, n);
+function rate(n, capped) {
+	n = +n || 0;
+	return (capped ? '≥ ' : '') + '%1024.2mbit/s (%1024.2mB/s)'.format(n * 8, n);
 }
 
 function userIps(u) {
@@ -201,11 +201,11 @@ function renderUserRow(hosts, u) {
 	var nodeTraffic = E('div', { 'style': 'display: flex; gap: 10px; flex-direction: column;' }, [
 		E('div', {}, [
 			E('div', { 'style': 'color: var(--bs-success, #198754); font-weight: 600; font-size: 13px;' }, [ E('span', '↓ '), '%1024.2mB'.format(u.rx_bytes) ]),
-			E('div', { 'style': 'font-size: 11px; opacity: 0.7; margin-top: 2px;' }, rate(u.rx_speed_bytes))
+			E('div', { 'style': 'font-size: 11px; opacity: 0.7; margin-top: 2px;' }, rate(u.rx_speed_bytes, u.rx_speed_capped))
 		]),
 		E('div', {}, [
 			E('div', { 'style': 'color: var(--bs-primary, #0d6efd); font-weight: 600; font-size: 13px;' }, [ E('span', '↑ '), '%1024.2mB'.format(u.tx_bytes) ]),
-			E('div', { 'style': 'font-size: 11px; opacity: 0.7; margin-top: 2px;' }, rate(u.tx_speed_bytes))
+			E('div', { 'style': 'font-size: 11px; opacity: 0.7; margin-top: 2px;' }, rate(u.tx_speed_bytes, u.tx_speed_capped))
 		])
 	]);
 
@@ -244,7 +244,7 @@ function buildTable() {
 		E('tr', { 'class': 'tr table-titles' }, [
 			E('th', { 'class': 'th' }, [ _('Device Info') ]),
 			E('th', { 'class': 'th' }, [ _('Connection') ]),
-			E('th', { 'class': 'th' }, [ _('Traffic (RX / TX)') ]),
+			E('th', { 'class': 'th', 'title': _('Rates are 2-second averages shown after a delay. ≥ indicates a lower bound when an IP address reaches the reporting limit.') }, [ _('Traffic (RX / TX)') ]),
 			E('th', { 'class': 'th cbi-section-actions' }, [ _('Internet') ])
 		]),
 		E('tr', { 'class': 'tr placeholder' }, [

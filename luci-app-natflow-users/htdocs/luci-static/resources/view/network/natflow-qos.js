@@ -236,7 +236,7 @@ return view.extend({
 		}
 
 		s = m.section(form.GridSection, 'qos_simple', _('Per-client traffic shaping rules'),
-				_('Set bandwidth limits for specific client IP addresses or ranges. Each matching client is limited by the rule that matches it.'));
+				_('Each IP uses its first matching rule. Accelerated connections pick up new limits at the next flow check. Removing a per-client limit leaves group rules in effect.'));
 		s.addremove = true;
 		s.anonymous = false;
 		s.nodescriptions = true;
