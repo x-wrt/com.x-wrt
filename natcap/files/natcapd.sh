@@ -160,9 +160,24 @@ load_client_filter() {
 	echo "$key=$mode" >>"$DEV"
 }
 
+natcapd_log_settings() {
+	local debug dns_log_names=0
+	debug=$(uci -q get natcapd.default.debug)
+	case "$debug" in
+		[0-9]|[0-5][0-9]|6[0-3]) ;;
+		*) debug=3 ;;
+	esac
+	if [ "$1" = start ] && [ "$(uci -q get natcapd.default.dns_log_names)" = 1 ]; then
+		dns_log_names=1
+	fi
+	echo "dns_log_names=$dns_log_names" >>"$DEV"
+	echo "debug=$debug" >>"$DEV"
+}
+
 natcapd_stop()
 {
 	echo stop
+	natcapd_log_settings stop
 	echo clean >>$DEV
 	#never stop kmod
 	echo disabled=0 >>$DEV
@@ -172,9 +187,7 @@ natcapd_stop()
 	clear_config_ipset natcap_proxy_iplist
 	clear_config_ipset localiplist
 
-	debug=$(uci get natcapd.default.debug 2>/dev/null || echo 3)
 	udp_seq_lock=$(uci get natcapd.default.udp_seq_lock 2>/dev/null || echo 0)
-	echo debug=$debug >>$DEV
 	echo udp_seq_lock=$udp_seq_lock >>$DEV
 
 	rm -f /tmp/dnsmasq*.d/accelerated-domains.gfwlist.dnsmasq.conf \
@@ -787,10 +800,10 @@ if [ "x$enabled" = "x0" ] && test -c $DEV; then
 	natcapd_unlock
 elif test -c $DEV; then
 	natcapd_lock
+	natcapd_log_settings start
 	echo disabled=0 >>$DEV
 	touch /tmp/natcapd.running
 	udp_seq_lock=$(uci get natcapd.default.udp_seq_lock 2>/dev/null || echo 0)
-	debug=$(uci get natcapd.default.debug 2>/dev/null || echo 3)
 	enable_encryption=$(uci get natcapd.default.enable_encryption 2>/dev/null || echo 1)
 	server_persist_timeout=$(uci get natcapd.default.server_persist_timeout 2>/dev/null || echo 300)
 	server_persist_lock=$(uci get natcapd.default.server_persist_lock 2>/dev/null || echo 0)
@@ -893,7 +906,6 @@ elif test -c $DEV; then
 	rm -f /tmp/cniplist.set
 	natcap_connected
 
-	echo debug=$debug >>$DEV
 	echo clean >>$DEV
 	echo udp_seq_lock=$udp_seq_lock >>$DEV
 	echo server_persist_timeout=$server_persist_timeout >>$DEV

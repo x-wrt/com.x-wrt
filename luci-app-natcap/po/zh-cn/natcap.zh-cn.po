@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-natcap\n"
-"PO-Revision-Date: 2026-06-19\n"
+"PO-Revision-Date: 2026-12-12\n"
 "Last-Translator: X-WRT\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -149,6 +149,18 @@ msgstr "拦截 IPv6 DNS 请求以防止 DNS 污染。"
 
 msgid "DNS Server"
 msgstr "DNS 服务器"
+
+msgid "Log Mask"
+msgstr "日志掩码"
+
+msgid "Add the values for the messages you want. Errors 1, warnings 2, info 4, debug 8, FIXME 16, rate-limited debug 32."
+msgstr "将所需日志类型的数值相加。错误 1，警告 2，信息 4，调试 8，待修复 16，限速调试 32。"
+
+msgid "Include Domain Names in DNS Logs"
+msgstr "在 DNS 日志中记录域名"
+
+msgid "Enable only for troubleshooting. Domain names can reveal browsing activity. Requires info or debug logging."
+msgstr "域名可能暴露访问记录，请仅在排查问题时开启。需同时启用信息或调试日志。"
 
 msgid "Force TCP Encapsulation over UDP"
 msgstr "强制将 TCP 封装为 UDP"

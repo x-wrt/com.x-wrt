@@ -120,6 +120,15 @@ e.rmempty = false
 e = s:taboption("system", Value, "config_version", translate("Config Version"))
 e.rmempty = true
 
+e = s:taboption("system", Value, "debug", translate("Log Mask"), translate("Add the values for the messages you want. Errors 1, warnings 2, info 4, debug 8, FIXME 16, rate-limited debug 32."))
+e.datatype = "and(uinteger,max(63))"
+e.default = "3"
+e.rmempty = false
+
+e = s:taboption("system", Flag, "dns_log_names", translate("Include Domain Names in DNS Logs"), translate("Enable only for troubleshooting. Domain names can reveal browsing activity. Requires info or debug logging."))
+e.default = e.disabled
+e.rmempty = false
+
 e = s:taboption("system", Flag, "full_proxy", translate("Proxy All Traffic"), translate("Send all traffic through the proxy."))
 e.default = e.disabled
 e.rmempty = false
