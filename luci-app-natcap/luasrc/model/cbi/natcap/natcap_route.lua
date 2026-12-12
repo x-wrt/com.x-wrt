@@ -17,8 +17,11 @@ local text = nixio.fs.readfile("/dev/natcap_ctl") or ""
 
 local function populate_targets(option)
 	option:value("", translate("Please select..."))
-	for ip in text:gmatch("server 0 ([0-9.]+[^\n]+)") do
-		option:value(ip)
+	for line in text:gmatch("[^\r\n]+") do
+		local server = line:match("^server 0 ([%d.]+:%d+%-[eo]%-[TU]%-[TU])$")
+		if server then
+			option:value(server)
+		end
 	end
 end
 
