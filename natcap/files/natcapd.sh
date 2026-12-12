@@ -739,7 +739,7 @@ test -c $DEV && {
 cn_domain_setup() {
 	local memtotal=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
 	local retry=2
-	#local URL=https://github.com/ptpt52/natcap/raw/master/accelerated-domains.china.raw.build.gz
+	local workdir raw
 	local URL=https://downloads.x-wrt.com/rom/cn_domain/v1/accelerated-domains.china.raw.build.gz
 
 	#mem less than 64M
@@ -747,26 +747,31 @@ cn_domain_setup() {
 		return
 	fi
 
-	lock /var/run/natcapd.cn_domain.lock
+	lock /var/run/natcapd.cn_domain.lock || return 1
+	workdir=$(mktemp -d /tmp/natcapd-domain.XXXXXX) || {
+		lock -u /var/run/natcapd.cn_domain.lock
+		return 1
+	}
+	raw="$workdir/cn_domain.raw.build"
 	while :; do
-	ping -q -W3 -c1 8.8.8.8 || ping -q -W3 -c1 119.29.29.29 || ping -q -W3 -c1 1.1.1.1 || { sleep 11 && continue; }
-	$WGET181 --timeout=180 --no-check-certificate -qO /tmp/cn_domain.raw.build.gz \
-		"$URL" && {
-			gzip -d /tmp/cn_domain.raw.build.gz
-			echo cn_domain_raw=/tmp/cn_domain.raw.build >>$DEV
-			sleep 1
-			rm -f /tmp/cn_domain.raw.build
+		ping -q -W3 -c1 8.8.8.8 || ping -q -W3 -c1 119.29.29.29 || ping -q -W3 -c1 1.1.1.1 || { sleep 11 && continue; }
+		if $WGET181 --timeout=180 --no-check-certificate -qO "$raw.gz" "$URL" &&
+			gzip -dc "$raw.gz" >"$raw" && [ -s "$raw" ] &&
+			echo "cn_domain_raw=$raw" >>"$DEV"; then
 			logger -t "natcapd" "cn_domain_raw reload success"
 			break
-		}
-	retry=$((retry-1))
-	URL=https://github.com/ptpt52/natcap/raw/master/accelerated-domains.china.raw.build.gz
-	test $retry -eq 0 && {
-		logger -t "natcapd" "cn_domain_raw reload failed"
-		break
-	}
+		fi
+		retry=$((retry-1))
+		URL=https://github.com/ptpt52/natcap/raw/master/accelerated-domains.china.raw.build.gz
+		if [ "$retry" -eq 0 ]; then
+			logger -t "natcapd" "cn_domain_raw reload failed"
+			break
+		fi
 	done
+	rm -f "$raw" "$raw.gz"
+	rmdir "$workdir"
 	lock -u /var/run/natcapd.cn_domain.lock
+	[ "$retry" -gt 0 ]
 }
 
 ipset -n list wechat_iplist &>/dev/null || ipset -! create wechat_iplist iphash hashsize 1024 maxelem 65536
