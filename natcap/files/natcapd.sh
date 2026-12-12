@@ -559,10 +559,12 @@ _reload_natcapd() {
 			killall "$bin" &>/dev/null
 			sleep 2
 
-			if [ "$port" -gt 0 ] && [ "$port" -lt 65535 ]; then
-				echo "${dev_key}=$port" >"$DEV"
+			if [ "$port" -gt 0 ] && [ "$port" -le 65535 ]; then
+				echo "${dev_key}=$port" >"$DEV" || return 1
 				(
-					"$bin" -I -l"$port" -t 900 &>/dev/null
+					set -- -l"$port" -t 900
+					[ "$bin" = natcapd-server ] && set -- -I "$@"
+					"$bin" "$@" &>/dev/null
 					echo "${dev_key}=0" >"$DEV"
 				) &
 			fi

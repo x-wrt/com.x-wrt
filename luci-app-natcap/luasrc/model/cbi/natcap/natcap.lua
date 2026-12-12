@@ -40,6 +40,7 @@ e:value("2", translate("Custom Proxy Rules"))
 e.rmempty = false
 
 e = s:taboption("general", Value, "server_persist_timeout", translate("Server Switch Interval (s)"), translate("Interval for automatic server switching."))
+e.datatype = "and(uinteger,max(4294967295))"
 e.default = '30'
 e.rmempty = true
 e.placeholder = '30'
@@ -73,12 +74,12 @@ e.default = e.disabled
 e.rmempty = false
 
 e = s:taboption("advanced", Value, "natcap_redirect_port", translate("Local Server TCP Listen Port"), translate("0 disables this option; any other value enables it."))
-e.datatype = "portrange"
+e.datatype = "and(uinteger,max(65535))"
 e.rmempty = true
 e.placeholder = '0'
 
 e = s:taboption("advanced", Value, "natcap_client_redirect_port", translate("Local Client TCP Listen Port"), translate("0 disables this option; any other value enables it."))
-e.datatype = "portrange"
+e.datatype = "and(uinteger,max(65535))"
 e.rmempty = true
 e.placeholder = '0'
 
