@@ -1,0 +1,17 @@
+Include the declaration of hex_to_bin() used by natcap_ctl_mac(). Linux
+7.3 no longer provides it through linux/kernel.h. Older kernels without
+linux/hex.h still declare it in linux/kernel.h.
+
+--- a/natcap_control.h
++++ b/natcap_control.h
+@@ -5,5 +5,10 @@
+ #include <linux/ctype.h>
+ #include <linux/fs.h>
++#ifdef __has_include
++#if __has_include(<linux/hex.h>)
++#include <linux/hex.h>
++#endif
++#endif
+ #include <linux/inet.h>
+ #include <linux/mm.h>
+ #include <linux/mutex.h>
