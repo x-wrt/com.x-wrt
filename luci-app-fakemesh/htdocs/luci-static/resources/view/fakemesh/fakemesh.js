@@ -47,7 +47,7 @@ return view.extend({
 		o.password = true;
 		o.datatype = 'wpakey';
 		o.validate = function(section_id, value) {
-			if (!value)
+			if (!value || this.section.formvalue(section_id, 'enabled') === '0')
 				return true;
 			if (this.section.formvalue(section_id, 'band') === '6g' && value.length === 64)
 				return _('6 GHz and WPA3-SAE require a passphrase between 8 and 63 characters.');
@@ -106,7 +106,14 @@ return view.extend({
 		s.anonymous = true;
 		s.nodescriptions = true;
 		s.sortable = false;
-		if (current_role != 'controller') {
+		if (current_role == 'controller') {
+			s.addModalOptions = function() {
+				// The modal reads from the UCI cache and reloads the grid on save.
+				// Parse only editable grid cells before the modal loads its values.
+				return this.parse();
+			};
+		}
+		else {
 			s.addremove = false;
 			s.uciconfig = 'fakemeshac';
 			s.renderHeaderRows = function() {
