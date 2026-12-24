@@ -1,9 +1,6 @@
 config.mediatek-filogic-0
 config.mediatek-filogic-1
 config.mediatek-mt7622
-config.airoha-an7581
-config.airoha-an7583
-config.airoha-an7563
 config.ramips-mt7621
 config.ramips-mt7621-nosymbol
 config.ramips-mt7620
@@ -11,6 +8,11 @@ config.ramips-mt7620-nosymbol
 config.ramips-mt76x8
 config.ramips-mt76x8-nosymbol
 config.ipq40xx-generic
+config.airoha-an7581
+config.airoha-an7583
+config.airoha-an7563
+config.x86_64
+config.x86_64-docker
 config.bcm27xx-bcm2709
 config.bcm27xx-bcm2710
 config.bcm27xx-bcm2711
@@ -23,8 +25,6 @@ config.qualcommax-ipq50xx
 config.bcm53xx-generic
 config.mvebu-cortexa9
 config.bcm27xx-bcm2712
-config.x86_64
-config.x86_64-docker
 config.ath79-generic-nosymbol
 config.ath79-generic
 config.ath79-nand
