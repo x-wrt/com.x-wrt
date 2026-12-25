@@ -37,6 +37,14 @@ function appKey(r) {
 	return r.app_id + '/' + (r.state ?? r.dpi_state);
 }
 
+function recognitionStatus(meta) {
+	if (!meta.enable)
+		return _('Recognition off');
+	if (meta.library_loaded === 0)
+		return _('Recognition paused because the DPI library is unavailable');
+	return _('Recognition on');
+}
+
 function appName(r) {
 	return r.app_name || (r.app_id ? '#' + r.app_id : states[r.state ?? r.dpi_state]);
 }
@@ -256,7 +264,8 @@ function traffic(createUsageViews) {
 			E('small', {}, text(title)), E('strong', {}, text(value))
 		])));
 		status.textContent = [
-			meta.enable ? _('Recognition on') : _('Recognition off'),
+			recognitionStatus(meta),
+			meta.library_loaded ? _('DPI library v%d, %d entries').format(meta.library_version, meta.catalog_apps) : '',
 			history[meta.history_mode],
 			meta.history_allocated ? _('History entries') + ' ' + meta.history_entries + ' / ' + meta.history_capacity : '',
 			_('Last updated') + ' ' + new Date().toLocaleTimeString()

@@ -406,6 +406,12 @@ msgstr "已识别流量占比"
 msgid "Current connections"
 msgstr "当前连接"
 
+msgid "Recognition paused because the DPI library is unavailable"
+msgstr "识别库未加载，应用识别暂停"
+
+msgid "DPI library v%d, %d entries"
+msgstr "识别库 v%d，共 %d 项"
+
 msgid "Recognition on"
 msgstr "应用识别已开启"
 
