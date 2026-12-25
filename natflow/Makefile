@@ -9,11 +9,11 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=natflow
-PKG_VERSION:=20270103
+PKG_VERSION:=20270104
 PKG_RELEASE:=1
 
 PKG_SOURCE_URL:=https://codeload.github.com/ptpt52/natflow/tar.gz/$(PKG_VERSION)?
-PKG_HASH:=186aaac13909a42fc7c108799b219a135c51be7eb9dea65aa1ea1da61c446857
+PKG_HASH:=b45233aa29b43bd73fa04f0453e7ff10b34e3671c718c3f38fe959340f295ff2
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 
 PKG_MAINTAINER:=Chen Minqiang <ptpt52@gmail.com>
@@ -35,6 +35,20 @@ endef
 
 define KernelPackage/natflow/description
   fast nat forward kmod
+endef
+
+define KernelPackage/natflow-dpi-lib
+  CATEGORY:=X
+  SUBMENU:=Fast Forward Stacks
+  TITLE:=Natflow replaceable DPI classifier
+  FILES:=$(PKG_BUILD_DIR)/natflow_dpi_lib.ko
+  DEPENDS:= +kmod-natflow
+endef
+
+# The service loads and caches exactly the same image for rollback.
+define KernelPackage/natflow-dpi-lib/install
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tools/natflow-dpi-lib.init $(1)/etc/init.d/natflow-dpi-lib
 endef
 
 include $(INCLUDE_DIR)/kernel-defaults.mk
@@ -95,7 +109,7 @@ define Package/natflow-auth
   CATEGORY:=X
   SUBMENU:=Fast Forward Stacks
   TITLE:=natflow auth init script
-  DEPENDS:= +kmod-natflow +ipset +lua-ipops +luci-base +luci-lib-nixio
+  DEPENDS:= +kmod-natflow +kmod-natflow-dpi-lib +ipset +lua-ipops +luci-base +luci-lib-nixio
 endef
 
 define Package/natflow-auth/conffiles
@@ -147,7 +161,7 @@ define Package/natflow-dpi-reader
   CATEGORY:=X
   SUBMENU:=Fast Forward Stacks
   TITLE:=natflow dpi reader
-  DEPENDS:= +kmod-natflow
+  DEPENDS:= +kmod-natflow +kmod-natflow-dpi-lib
 endef
 
 define Package/natflow-dpi-reader/description
@@ -163,7 +177,7 @@ define Package/natflow-dpi-usage
   CATEGORY:=X
   SUBMENU:=Fast Forward Stacks
   TITLE:=natflow application traffic statistics
-  DEPENDS:= +kmod-natflow
+  DEPENDS:= +kmod-natflow +kmod-natflow-dpi-lib
 endef
 
 define Package/natflow-dpi-usage/description
@@ -177,6 +191,7 @@ define Package/natflow-dpi-usage/install
 endef
 
 $(eval $(call KernelPackage,natflow))
+$(eval $(call KernelPackage,natflow-dpi-lib))
 $(eval $(call BuildPackage,natflow-boot))
 $(eval $(call BuildPackage,natflow-auth))
 $(eval $(call BuildPackage,natflow-hostacl))
