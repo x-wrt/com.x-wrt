@@ -29,6 +29,17 @@
 			"acl": [ "luci-app-natflow-users" ]
 		}
 	},
+	"admin/network/natflow-dpi": {
+		"title": "Application Recognition",
+		"order": 989,
+		"action": {
+			"type": "view",
+			"path": "network/natflow-dpi"
+		},
+		"depends": {
+			"acl": [ "luci-app-natflow-users" ]
+		}
+	},
 	"admin/network/qos": {
 		"title": "Traffic Shaping",
 		"order": 990,

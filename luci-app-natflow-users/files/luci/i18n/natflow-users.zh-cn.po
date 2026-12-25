@@ -273,3 +273,210 @@ msgstr "是"
 
 msgid "No"
 msgstr "否"
+
+msgid "Recognized"
+msgstr "已识别"
+
+msgid "Unknown"
+msgstr "未识别"
+
+msgid "Pending"
+msgstr "待识别"
+
+msgid "Untracked"
+msgstr "未跟踪"
+
+msgid "Upload"
+msgstr "上传"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Reply"
+msgstr "应答方向"
+
+msgid "Original"
+msgstr "原方向"
+
+msgid "Connection details"
+msgstr "连接详情"
+
+msgid "No user"
+msgstr "未关联用户"
+
+msgid "Application ID"
+msgstr "应用 ID"
+
+msgid "Category ID"
+msgstr "分类 ID"
+
+msgid "Timeout"
+msgstr "剩余时间"
+
+msgid "Tuple"
+msgstr "连接方向"
+
+msgid "Direction"
+msgstr "用户方向"
+
+msgid "Source"
+msgstr "源地址"
+
+msgid "Destination"
+msgstr "目的地址"
+
+msgid "Packets"
+msgstr "包数"
+
+msgid "Bytes"
+msgstr "字节数"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "No attributable traffic"
+msgstr "暂无可归属的流量"
+
+msgid "User IP"
+msgstr "用户 IP"
+
+msgid "Application"
+msgstr "应用"
+
+msgid "Sort order"
+msgstr "排序方式"
+
+msgid "Search IP or port"
+msgstr "搜索 IP 或端口"
+
+msgid "Previous"
+msgstr "上一页"
+
+msgid "Next"
+msgstr "下一页"
+
+msgid "Refresh data"
+msgstr "刷新数据"
+
+msgid "Scan order"
+msgstr "采集顺序"
+
+msgid "Most traffic first"
+msgstr "流量从高到低"
+
+msgid "Shortest timeout first"
+msgstr "剩余时间从短到长"
+
+msgid "No matching connections"
+msgstr "没有符合条件的连接"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Applications"
+msgstr "应用排行"
+
+msgid "Network applications"
+msgstr "全网应用排行"
+
+msgid "Users"
+msgstr "用户排行"
+
+msgid "All users"
+msgstr "全部用户"
+
+msgid "Recording history"
+msgstr "正在累计历史流量"
+
+msgid "History paused"
+msgstr "历史累计已暂停"
+
+msgid "History off"
+msgstr "历史累计已关闭"
+
+msgid "Current connections only"
+msgstr "仅统计当前连接"
+
+msgid "Total traffic"
+msgstr "总流量"
+
+msgid "Recognized traffic"
+msgstr "已识别流量占比"
+
+msgid "Current connections"
+msgstr "当前连接"
+
+msgid "Recognition on"
+msgstr "应用识别已开启"
+
+msgid "Recognition off"
+msgstr "应用识别已关闭"
+
+msgid "History entries"
+msgstr "历史记录数"
+
+msgid "Last updated"
+msgstr "上次更新"
+
+msgid "This kernel has no history support. Only current connections are included."
+msgstr "当前内核未提供历史统计，仅统计当前连接。"
+
+msgid "The configured capacity takes effect after reboot. Existing records are retained."
+msgstr "已保留原有历史记录，配置的新容量将在设备重启后生效。"
+
+msgid "Some history entries could not be recorded. Totals may be incomplete."
+msgstr "部分历史记录未能写入，累计流量可能偏低。"
+
+msgid "%d connections are shown only in details due to missing user, direction, classification or counters."
+msgstr "有 %d 条连接缺少用户、方向、分类状态或计数，仅在连接明细中显示。"
+
+msgid "All applications"
+msgstr "全部应用"
+
+msgid "All protocols"
+msgstr "全部协议"
+
+msgid "Loading…"
+msgstr "加载中…"
+
+msgid "Invalid traffic data"
+msgstr "流量数据格式错误"
+
+msgid "Refresh failed. Showing the previous data."
+msgstr "刷新失败，仍显示上次的数据。"
+
+msgid "Unable to load traffic data."
+msgstr "无法读取流量数据。"
+
+msgid "Clear filters"
+msgstr "清除筛选"
+
+msgid "Rankings combine history and current traffic. Select an application or user to filter the other ranking and current connections."
+msgstr "排行包含历史和当前流量。点击应用或用户可筛选另一侧的排行和当前连接。"
+
+msgid "Traffic overview"
+msgstr "流量概览"
+
+msgid "Enable application recognition"
+msgstr "启用应用识别"
+
+msgid "Classify new connections for traffic statistics. This does not change access or rate limits."
+msgstr "识别新连接所属的应用，用于流量统计。现有访问控制和限速规则保持不变。"
+
+msgid "Record traffic from ended connections"
+msgstr "累计已结束连接的流量"
+
+msgid "Turning this off pauses recording and keeps existing history. Rebooting clears history."
+msgstr "关闭后暂停累计并保留现有历史。重启设备会清空历史。"
+
+msgid "History capacity"
+msgstr "历史表容量"
+
+msgid "Number of user and application records. Once allocated, capacity changes take effect after reboot."
+msgstr "按用户和应用记录的条目数。历史表分配后，更改容量需重启设备才能生效。"
+
+msgid "Recognition settings"
+msgstr "识别设置"
+
+msgid "Application Recognition"
+msgstr "应用识别"

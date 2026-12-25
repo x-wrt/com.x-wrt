@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-natflow-users
 PKG_VERSION:=1.0.2
-PKG_RELEASE:=8
+PKG_RELEASE:=9
 
 PKG_LICENSE:=GPLv3
 PKG_LICENSE_FILES:=LICENSE
@@ -24,7 +24,7 @@ define Package/luci-app-natflow-users
 	SUBMENU:=Natflow users module support
 	TITLE:=LuCI Support for natflow users
 	PKGARCH:=all
-	DEPENDS:= +luci-app-natflow +natflow-auth +natflow-hostacl +urllogger +luci-compat
+	DEPENDS:= +luci-app-natflow +natflow-auth +natflow-dpi-usage +natflow-hostacl +urllogger +luci-compat
 endef
 
 define Package/luci-app-natflow-users/description
@@ -68,6 +68,10 @@ define Package/luci-app-natflow-users/install
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/natflow-users.js $(1)/www/luci-static/resources/view/natflow-users.js
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/view/network
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/natflow-qos.js $(1)/www/luci-static/resources/view/network/natflow-qos.js
+	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/natflow-dpi.js $(1)/www/luci-static/resources/view/network/
+	$(INSTALL_DIR) $(1)/www/luci-static/resources/natflow
+	$(INSTALL_DATA) $(STAGING_DIR)/usr/share/natflow/dpi-usage.mjs $(1)/www/luci-static/resources/natflow/dpi-usage.js
+	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/natflow-dpi.css $(1)/www/luci-static/resources/natflow/dpi.css
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/hostacl.js $(1)/www/luci-static/resources/view/network/hostacl.js
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/view/system
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/system/natflow-users.js $(1)/www/luci-static/resources/view/system/natflow-users.js

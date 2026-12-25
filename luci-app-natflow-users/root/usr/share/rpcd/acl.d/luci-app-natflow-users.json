@@ -8,7 +8,8 @@
 			"uci": [ "natflow", "hostacl" ],
 			"cgi-io": [ "exec" ],
 			"file": {
-				"/bin/cat /tmp/url.log": [ "exec" ]
+				"/bin/cat /tmp/url.log": [ "exec" ],
+				"/usr/sbin/natflow-dpi-usage --raw": [ "exec" ]
 			}
 		},
 		"write": {
