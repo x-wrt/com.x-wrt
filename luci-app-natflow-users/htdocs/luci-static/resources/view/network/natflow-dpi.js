@@ -53,6 +53,11 @@ function protocol(n) {
 	return protocolNames[n] || 'IP ' + n;
 }
 
+function connectionProtocol(c) {
+	const name = protocol(c.protocol);
+	return c.dpi_hint ? name + ' · ' + _('%s (inferred)').format(c.dpi_hint) : name;
+}
+
 function endpoint(tuple, source) {
 	const ip = source ? tuple.src : tuple.dst;
 	const port = source ? tuple.sport : tuple.dport;
@@ -95,8 +100,9 @@ function details(c) {
 	});
 	const flags = [c.transport_state, c.unreplied && 'UNREPLIED', c.assured && 'ASSURED'].filter(Boolean);
 	ui.showModal(_('Connection details'), [
-		E('p', {}, text([c.user_ip || _('No user'), appName(c), states[c.dpi_state],
-			protocol(c.protocol), ...flags].join(' · '))),
+		E('p', {}, text([c.user_ip || _('No user'), appName(c), c.app_id && states[c.dpi_state],
+			connectionProtocol(c), ...flags].filter(Boolean).join(' · '))),
+		...(c.dpi_hint ? [E('p', {}, text(_('Inferred from TLS and the original destination port. Traffic remains in the unknown group.')))] : []),
 		E('p', {}, text(_('Application ID') + ' ' + c.app_id + ' · ' + _('Category ID') + ' ' +
 			c.category_id + ' · Mark ' + (c.mark ?? '—') + ' · ' + _('Timeout') + ' ' + c.timeout + ' s')),
 		E('div', { 'style': 'overflow-x:auto' }, [
@@ -175,8 +181,8 @@ function traffic(createUsageViews) {
 	const user = select(_('User IP'), filter), app = select(_('Application'), filter);
 	const proto = select(_('Protocol'), filterConnections), order = select(_('Sort order'), filterConnections);
 	const search = E('input', {
-		'type': 'search', 'class': 'cbi-input-text', 'placeholder': _('Search IP or port'),
-		'aria-label': _('Search IP or port'), 'input': () => {
+		'type': 'search', 'class': 'cbi-input-text', 'placeholder': _('Search IP, port or inferred protocol'),
+		'aria-label': _('Search IP, port or inferred protocol'), 'input': () => {
 			clearTimeout(timer);
 			timer = setTimeout(filterConnections, 180);
 		}
@@ -199,7 +205,7 @@ function traffic(createUsageViews) {
 		for (const c of rows.slice(start, end)) {
 			const up = c.upload_dir == null ? null : (c.upload_dir === 0 ? c.original : c.reply);
 			const down = c.upload_dir == null ? null : (c.upload_dir === 0 ? c.reply : c.original);
-			const cells = [c.user_ip, appName(c), protocol(c.protocol), endpoint(c.original, true), endpoint(c.original, false),
+			const cells = [c.user_ip, appName(c), connectionProtocol(c), endpoint(c.original, true), endpoint(c.original, false),
 				bytes(up?.bytes), bytes(down?.bytes), c.timeout + ' s'].map(t => E('td', {}, text(t)));
 			cells.push(E('td', {}, [button(_('Details'), () => details(c), 'btn cbi-button cbi-button-neutral')]));
 			body.appendChild(E('tr', {}, cells));
@@ -216,8 +222,8 @@ function traffic(createUsageViews) {
 			protocol: proto.value ? Number(proto.value) : undefined
 		});
 		if (q)
-			rows = rows.filter(c => (c.user_ip || '').includes(q) || [c.original, c.reply].some(t =>
-				endpoint(t, true).includes(q) || endpoint(t, false).includes(q)));
+			rows = rows.filter(c => (c.user_ip || '').includes(q) || c.dpi_hint?.toLowerCase().includes(q) ||
+				[c.original, c.reply].some(t => endpoint(t, true).includes(q) || endpoint(t, false).includes(q)));
 
 		// Unfiltered rows can be the shared connection array or an indexed user list.
 		if (order.value == 'bytes') {

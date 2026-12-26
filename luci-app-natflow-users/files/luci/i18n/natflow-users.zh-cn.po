@@ -346,8 +346,14 @@ msgstr "应用"
 msgid "Sort order"
 msgstr "排序方式"
 
-msgid "Search IP or port"
-msgstr "搜索 IP 或端口"
+msgid "Search IP, port or inferred protocol"
+msgstr "搜索 IP、端口或推断协议"
+
+msgid "%s (inferred)"
+msgstr "%s（推断）"
+
+msgid "Inferred from TLS and the original destination port. Traffic remains in the unknown group."
+msgstr "根据 TLS 握手和原始目的端口推断协议。流量仍计入未识别组。"
 
 msgid "Previous"
 msgstr "上一页"
