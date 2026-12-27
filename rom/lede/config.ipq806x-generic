@@ -559,7 +559,7 @@ CONFIG_TARGET_INIT_CMD="/sbin/init"
 CONFIG_TARGET_INIT_SUPPRESS_STDERR=y
 CONFIG_VERSIONOPT=y
 CONFIG_VERSION_DIST="X-WRT"
-CONFIG_VERSION_NUMBER="26.10_b202612241419"
+CONFIG_VERSION_NUMBER="26.10_b202612272321"
 CONFIG_VERSION_CODE="Stonking"
 CONFIG_VERSION_REPO="http://downloads.openwrt.org/snapshots"
 CONFIG_VERSION_HOME_URL="https://x-wrt.com/"
@@ -3111,6 +3111,7 @@ CONFIG_PACKAGE_ipq-wifi-tplink_eap650-outdoor-v1=m
 # CONFIG_PACKAGE_ipq-wifi-zyxel_nwa110ax is not set
 # CONFIG_PACKAGE_ipq-wifi-zyxel_nwa210ax is not set
 # CONFIG_PACKAGE_ipq-wifi-zyxel_scr50axe is not set
+# CONFIG_PACKAGE_ipq-wifi-zyxel_wsq50 is not set
 # end of ath10k Board-Specific Overrides
 
 # CONFIG_PACKAGE_aeonsemi-as21xxx-firmware is not set
@@ -3215,6 +3216,7 @@ CONFIG_PACKAGE_ath10k-firmware-qca99x0-ct=m
 # CONFIG_PACKAGE_cypress-firmware-55572-pcie is not set
 # CONFIG_PACKAGE_cypress-firmware-55572-sdio is not set
 # CONFIG_PACKAGE_cypress-nvram-4339-sdio is not set
+# CONFIG_PACKAGE_dsl-vr10-firmware-xdsl is not set
 # CONFIG_PACKAGE_e100-firmware is not set
 # CONFIG_PACKAGE_edgeport-firmware is not set
 # CONFIG_PACKAGE_eip197-mini-firmware is not set
@@ -3788,6 +3790,7 @@ CONFIG_PACKAGE_kmod-lib-textsearch=y
 CONFIG_PACKAGE_kmod-lib-zlib-deflate=m
 CONFIG_PACKAGE_kmod-lib-zlib-inflate=m
 # CONFIG_PACKAGE_kmod-lib-zstd is not set
+# CONFIG_PACKAGE_kmod-ltq-ifxos is not set
 CONFIG_PACKAGE_kmod-oid-registry=m
 # end of Libraries
 
@@ -4038,6 +4041,10 @@ CONFIG_PACKAGE_kmod-ipvlan=y
 # CONFIG_PACKAGE_kmod-ixgbevf is not set
 # CONFIG_PACKAGE_kmod-lan743x is not set
 CONFIG_PACKAGE_kmod-libphy=m
+# CONFIG_PACKAGE_kmod-ltq-vdsl-vr10 is not set
+# CONFIG_PACKAGE_kmod-ltq-vdsl-vr10-mei is not set
+# CONFIG_PACKAGE_kmod-ltq-vectoring is not set
+# CONFIG_PACKAGE_kmod-ltq-vectoring-test is not set
 CONFIG_PACKAGE_kmod-macvlan=y
 # CONFIG_PACKAGE_kmod-mdio-gpio is not set
 # CONFIG_PACKAGE_kmod-mhi-net is not set
@@ -4112,6 +4119,8 @@ CONFIG_PACKAGE_kmod-r8168-rss=m
 # CONFIG_PACKAGE_kmod-via-rhine is not set
 # CONFIG_PACKAGE_kmod-via-velocity is not set
 # CONFIG_PACKAGE_kmod-vmxnet3 is not set
+# CONFIG_PACKAGE_kmod-vrx320-ep is not set
+# CONFIG_PACKAGE_kmod-vrx320-tc-ptm is not set
 # CONFIG_PACKAGE_kmod-wwan is not set
 # end of Network Devices
 
@@ -4871,6 +4880,7 @@ CONFIG_HAS_LUAJIT_ARCH=y
 # CONFIG_PACKAGE_python3-dateutil is not set
 # CONFIG_PACKAGE_python3-dbm is not set
 # CONFIG_PACKAGE_python3-dbus-fast is not set
+# CONFIG_PACKAGE_python3-dbussy is not set
 # CONFIG_PACKAGE_python3-decimal is not set
 # CONFIG_PACKAGE_python3-defusedxml is not set
 # CONFIG_PACKAGE_python3-dev is not set
@@ -5957,6 +5967,7 @@ CONFIG_PACKAGE_libcap-ng=y
 # CONFIG_PACKAGE_libcap-ng-bin is not set
 CONFIG_PACKAGE_libcares=m
 # CONFIG_PACKAGE_libcbor is not set
+# CONFIG_PACKAGE_libcec is not set
 # CONFIG_PACKAGE_libcgroup is not set
 # CONFIG_PACKAGE_libcharset is not set
 # CONFIG_PACKAGE_libclang is not set
@@ -8698,6 +8709,9 @@ CONFIG_PACKAGE_jool-tools-netfilter=m
 CONFIG_PACKAGE_libipset=y
 # CONFIG_PACKAGE_libndp is not set
 # CONFIG_PACKAGE_linknx is not set
+# CONFIG_PACKAGE_ltq-dsl-base is not set
+# CONFIG_PACKAGE_ltq-vdsl-vr10-app is not set
+# CONFIG_PACKAGE_ltq-vdsl-vr10-mei-test is not set
 # CONFIG_PACKAGE_lynx is not set
 # CONFIG_PACKAGE_mac-telnet-client is not set
 # CONFIG_PACKAGE_mac-telnet-discover is not set
@@ -8873,6 +8887,7 @@ CONFIG_PACKAGE_tcpdump=y
 CONFIG_PACKAGE_uclient-fetch=y
 # CONFIG_PACKAGE_udhcpsnoop is not set
 # CONFIG_PACKAGE_udphp-client is not set
+# CONFIG_PACKAGE_udpspeeder-simd is not set
 # CONFIG_PACKAGE_udptunnel is not set
 # CONFIG_PACKAGE_udpxy is not set
 # CONFIG_PACKAGE_ulogd is not set
@@ -9386,6 +9401,7 @@ CONFIG_PACKAGE_usbmuxd=m
 # CONFIG_PACKAGE_cal is not set
 # CONFIG_PACKAGE_canutils is not set
 # CONFIG_PACKAGE_catatonit is not set
+# CONFIG_PACKAGE_cec-client is not set
 # CONFIG_PACKAGE_cgroup-tools is not set
 # CONFIG_PACKAGE_checkpolicy is not set
 # CONFIG_PACKAGE_chkcon is not set
@@ -9577,6 +9593,7 @@ CONFIG_FWUPD_PLUGIN_MODEMMANAGER=y
 # CONFIG_PACKAGE_gammu is not set
 # CONFIG_PACKAGE_gawk is not set
 # CONFIG_PACKAGE_gddrescue is not set
+# CONFIG_PACKAGE_gdu is not set
 # CONFIG_PACKAGE_getopt is not set
 # CONFIG_PACKAGE_giflib-utils is not set
 # CONFIG_PACKAGE_gkermit is not set
@@ -9781,6 +9798,7 @@ CONFIG_PACKAGE_qrencode=m
 # CONFIG_PACKAGE_sexpect is not set
 # CONFIG_PACKAGE_shadow-utils is not set
 # CONFIG_PACKAGE_shared-mime-info is not set
+# CONFIG_PACKAGE_sinqtt is not set
 # CONFIG_PACKAGE_sipcalc is not set
 # CONFIG_PACKAGE_sispmctl is not set
 # CONFIG_PACKAGE_slide-switch is not set
@@ -9789,7 +9807,6 @@ CONFIG_PACKAGE_qrencode=m
 # CONFIG_PACKAGE_smartmontools is not set
 # CONFIG_PACKAGE_smartmontools-drivedb is not set
 # CONFIG_PACKAGE_sms-tool is not set
-# CONFIG_PACKAGE_smstools3 is not set
 # CONFIG_PACKAGE_sockread is not set
 # CONFIG_PACKAGE_spi-tools is not set
 # CONFIG_PACKAGE_spidev-test is not set
@@ -10102,9 +10119,11 @@ CONFIG_PACKAGE_luci-app-wizard=y
 # Fast Forward Stacks
 #
 CONFIG_PACKAGE_kmod-natflow=y
+CONFIG_PACKAGE_kmod-natflow-dpi-lib=y
 CONFIG_PACKAGE_natflow-auth=y
 CONFIG_PACKAGE_natflow-boot=y
 # CONFIG_PACKAGE_natflow-dpi-reader is not set
+CONFIG_PACKAGE_natflow-dpi-usage=y
 CONFIG_PACKAGE_natflow-hostacl=y
 # end of Fast Forward Stacks
 
