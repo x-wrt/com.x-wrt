@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-natflow-users
 PKG_VERSION:=1.0.2
-PKG_RELEASE:=13
+PKG_RELEASE:=14
 
 PKG_LICENSE:=GPLv3
 PKG_LICENSE_FILES:=LICENSE
@@ -71,6 +71,7 @@ define Package/luci-app-natflow-users/install
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/natflow-dpi.js $(1)/www/luci-static/resources/view/network/
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/natflow
 	$(INSTALL_DATA) $(STAGING_DIR)/usr/share/natflow/dpi-usage.mjs $(1)/www/luci-static/resources/natflow/dpi-usage.js
+	$(INSTALL_DATA) ./htdocs/luci-static/resources/natflow/dpi-users.mjs $(1)/www/luci-static/resources/natflow/dpi-users.js
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/natflow-dpi.css $(1)/www/luci-static/resources/natflow/dpi.css
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/network/hostacl.js $(1)/www/luci-static/resources/view/network/hostacl.js
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/view/system

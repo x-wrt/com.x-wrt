@@ -186,6 +186,11 @@ function renderUserRow(hosts, u) {
 		E('div', { 'class': 'text-muted', 'style': 'font-family: monospace; font-size: 12px; opacity: 0.7;' }, mac)
 	]);
 
+	if (/^[0-9A-F][02468ACE](?::[0-9A-F]{2}){5}$/.test(mac) && mac !== '00:00:00:00:00:00')
+		nodeDeviceInfo.appendChild(E('a', {
+			'href': L.url('admin/network/natflow-dpi') + '#mac=' + encodeURIComponent(mac)
+		}, _('Applications and connections')));
+
 	ips.forEach(function(ip) {
 		nodeDeviceInfo.appendChild(E('div', { 'style': 'font-family: monospace; font-size: 13px; margin-top: 3px; color: var(--bs-info, #0dcaf0); word-break: break-all;' }, ip));
 	});

@@ -337,8 +337,17 @@ msgstr "关闭"
 msgid "No attributable traffic"
 msgstr "暂无可归属的流量"
 
-msgid "User IP"
-msgstr "用户 IP"
+msgid "Applications and connections"
+msgstr "应用流量与连接"
+
+msgid "Unable to load MAC users. Traffic is grouped by IP address."
+msgstr "无法读取 MAC 用户列表，当前按 IP 地址显示流量。"
+
+msgid "This user is missing from the current snapshot."
+msgstr "本次采集未找到该用户。"
+
+msgid "User device"
+msgstr "用户设备"
 
 msgid "Application"
 msgstr "应用"
@@ -346,8 +355,8 @@ msgstr "应用"
 msgid "Sort order"
 msgstr "排序方式"
 
-msgid "Search IP, port or inferred protocol"
-msgstr "搜索 IP、端口或推断协议"
+msgid "Search device, MAC, IP, port or inferred protocol"
+msgstr "搜索设备名、MAC、IP、端口或推断协议"
 
 msgid "%s (inferred)"
 msgstr "%s（推断）"
@@ -463,8 +472,8 @@ msgstr "无法读取流量数据。"
 msgid "Clear filters"
 msgstr "清除筛选"
 
-msgid "Rankings combine history and current traffic. Select an application or user to filter the other ranking and current connections."
-msgstr "排行包含历史和当前流量。点击应用或用户可筛选另一侧的排行和当前连接。"
+msgid "Select a user or application to filter traffic and connections. History uses current MAC assignments. Reassigned IPs may include previous users’ traffic. Unmapped IPs are listed separately."
+msgstr "点击用户或应用可筛选流量和连接。历史流量按当前 IP 与 MAC 的对应关系归并，IP 换用后可能包含原用户的流量。无法确定归属的 IP 单独显示。"
 
 msgid "Traffic overview"
 msgstr "流量概览"

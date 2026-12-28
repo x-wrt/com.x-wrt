@@ -4,9 +4,17 @@
 'require fs';
 'require ui';
 'require uci';
+'require rpc';
+'require network';
+
+const callMacUsers = rpc.declare({
+	object: 'luci.natflow',
+	method: 'get_mac_users',
+	expect: { result: [] },
+	reject: true
+});
 
 const PAGE_SIZE = 20;
-const NO_USER = '-';
 const protocolNames = { 1: 'ICMP', 6: 'TCP', 17: 'UDP', 33: 'DCCP', 47: 'GRE', 58: 'ICMPv6', 132: 'SCTP', 136: 'UDP-Lite' };
 const states = {
 	matched: _('Recognized'), unknown: _('Unknown'), pending: _('Pending'), untracked: _('Untracked')
@@ -31,10 +39,6 @@ function bytes(value) {
 
 function percent(part, total) {
 	return total ? (Number(part * 1000n / total) / 10).toFixed(1) + '%' : '—';
-}
-
-function appKey(r) {
-	return r.app_id + '/' + (r.state ?? r.dpi_state);
 }
 
 function recognitionStatus(meta) {
@@ -66,10 +70,6 @@ function endpoint(tuple, source) {
 	return (ip.includes(':') ? '[' + ip + ']' : ip) + ':' + port;
 }
 
-function volume(r) {
-	return BigInt(r.total.upload_bytes) + BigInt(r.total.download_bytes);
-}
-
 function sum(rows, field) {
 	return rows.reduce((n, r) => n + BigInt(r.total[field]), 0n);
 }
@@ -92,97 +92,99 @@ function options(el, label, values) {
 		el.selectedIndex = 0;
 }
 
-function details(c) {
+function deviceLabel(u) {
+	return u.key === '-' ? _('No user') : [u.name, u.key].filter(Boolean).join(' · ');
+}
+
+function deviceInfo(u, ip) {
+	const label = deviceLabel(u);
+	return E('span', { 'class': 'nf-device', 'title': label }, [
+		text(u.name || label),
+		...(u.name ? [E('small', {}, text(u.key))] : []),
+		...(ip && ip !== u.key ? [E('small', {}, text(ip))] : [])
+	]);
+}
+
+function tableHeader(headers) {
+	return E('thead', {}, [E('tr', {}, headers.map(h => E('th', {}, text(h))))]);
+}
+
+function details(c, device) {
+	const headers = [_('Tuple'), _('Direction'), _('Source'), _('Destination'), _('Packets'), _('Bytes')];
 	const rows = [c.original, c.reply].map((t, i) => {
 		const dir = c.upload_dir == null ? '—' : (i == c.upload_dir ? _('Upload') : _('Download'));
 		return E('tr', {}, [i ? _('Reply') : _('Original'), dir, endpoint(t, true),
-			endpoint(t, false), t.packets, t.bytes].map(value => E('td', {}, text(value))));
+			endpoint(t, false), t.packets, t.bytes].map((value, n) => E('td', { 'data-title': headers[n] }, text(value))));
 	});
 	const flags = [c.transport_state, c.unreplied && 'UNREPLIED', c.assured && 'ASSURED'].filter(Boolean);
 	ui.showModal(_('Connection details'), [
-		E('p', {}, text([c.user_ip || _('No user'), appName(c), c.app_id && states[c.dpi_state],
+		E('p', {}, text([deviceLabel(device), c.user_ip !== device.key && c.user_ip, appName(c), c.app_id && states[c.dpi_state],
 			connectionProtocol(c), ...flags].filter(Boolean).join(' · '))),
 		...(c.dpi_hint ? [E('p', {}, text(_('Inferred from TLS and the original destination port. Traffic remains in the unknown group.')))] : []),
 		E('p', {}, text(_('Application ID') + ' ' + c.app_id + ' · ' + _('Category ID') + ' ' +
 			c.category_id + ' · Mark ' + (c.mark ?? '—') + ' · ' + _('Timeout') + ' ' + c.timeout + ' s')),
-		E('div', { 'style': 'overflow-x:auto' }, [
-			E('table', { 'class': 'table' }, [
-				E('thead', {}, [E('tr', {}, [_('Tuple'), _('Direction'), _('Source'), _('Destination'),
-					_('Packets'), _('Bytes')].map(h => E('th', {}, text(h))))]),
-				E('tbody', {}, rows)
-			])
+		E('div', { 'class': 'nf-scroll' }, [
+			E('table', { 'class': 'table' }, [tableHeader(headers), E('tbody', {}, rows)])
 		]),
 		E('div', { 'class': 'right' }, [button(_('Close'), ui.hideModal)])
 	]);
 }
 
-// Keep selectors for all connections, including those excluded from accounting.
-function indexSnapshot(raw, createUsageViews) {
-	const view = createUsageViews(raw);
-	const ips = new Set(view.userApps.keys()), apps = new Map(), protocols = new Map();
-	const users = [], byApp = new Map();
-	for (const app of view.apps)
-		apps.set(appKey(app), appName(app));
+function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, hosts) {
+	function indexSnapshot(raw, macUsers) {
+		const view = createUsageViews(raw);
+		const groups = groupUsers(view, macUsers, hosts);
+		const apps = new Map(), protocols = new Map();
+		for (const app of view.apps)
+			apps.set(appKey(app), appName(app));
+		// Keep filters for connections excluded from the traffic rankings.
+		for (const c of view.connections) {
+			apps.set(appKey(c), appName(c));
+			protocols.set(c.protocol, protocol(c.protocol));
+		}
+		const userOptions = Array.from(groups.users.values(), u => [u.key, deviceLabel(u)])
+			.sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true }));
+		return { ...groups, meta: view.meta, applications: view.apps, connections: view.connections,
+			userOptions, apps, protocols };
+	}
 
-	for (const [ip, rows] of view.userApps) {
-		users.push({ ip, total: { upload_bytes: sum(rows, 'upload_bytes'), download_bytes: sum(rows, 'download_bytes') } });
-		for (const row of rows) {
-			const key = appKey(row);
-			if (!byApp.has(key))
-				byApp.set(key, []);
-			byApp.get(key).push(row);
+	function ranking(el, rows, user, selection, change) {
+		const key = row => user ? row.key : appKey(row);
+		const total = rows.reduce((n, r) => n + volume(r), 0n);
+		const maximum = rows.length ? volume(rows[0]) : 0n;
+		el.replaceChildren();
+		if (!rows.length) {
+			el.appendChild(E('em', {}, text(_('No attributable traffic'))));
+			return;
+		}
+
+		for (const [i, r] of rows.entries()) {
+			const size = volume(r);
+			const device = user && data.users.get(r.key);
+			const b = button('', () => change(selection == key(r) ? '' : key(r)), 'nf-rank-row');
+			b.setAttribute('aria-pressed', selection == key(r));
+			b.title = (user ? deviceLabel(device) : appName(r)) + ' · ' + _('Upload') + ' ' + bytes(r.total.upload_bytes) + ' · ' + _('Download') + ' ' + bytes(r.total.download_bytes);
+			b.replaceChildren(E('small', {}, text(i + 1)), user ? deviceInfo(device) : E('span', {}, text(appName(r))),
+				E('i', {}, [E('b', { 'style': 'width:' + (maximum ? percent(size, maximum) : '0%') })]),
+				E('span', {}, text(bytes(size))), E('small', {}, text(percent(size, total))));
+			el.appendChild(b);
 		}
 	}
 
-	for (const c of view.connections) {
-		ips.add(c.user_ip ?? NO_USER);
-		apps.set(appKey(c), appName(c));
-		protocols.set(c.protocol, protocol(c.protocol));
-	}
-
-	for (const list of [users, ...byApp.values()])
-		list.sort((a, b) => Number(volume(b) - volume(a)) || a.ip.localeCompare(b.ip));
-
-	const userOptions = Array.from(ips).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
-		.map(ip => [ip, ip == NO_USER ? _('No user') : ip]);
-	return { view, users, byApp, userOptions, apps, protocols };
-}
-
-function ranking(el, rows, user, selection, change) {
-	const key = row => user ? row.ip : appKey(row);
-	const total = rows.reduce((n, r) => n + volume(r), 0n);
-	const maximum = rows.length ? volume(rows[0]) : 0n;
-	el.replaceChildren();
-	if (!rows.length) {
-		el.appendChild(E('em', {}, text(_('No attributable traffic'))));
-		return;
-	}
-
-	for (const [i, r] of rows.entries()) {
-		const size = volume(r);
-		const b = button('', () => change(selection == key(r) ? '' : key(r)), 'nf-rank-row');
-		b.setAttribute('aria-pressed', selection == key(r));
-		b.title = (user ? r.ip : appName(r)) + ' · ' + _('Upload') + ' ' + bytes(r.total.upload_bytes) + ' · ' + _('Download') + ' ' + bytes(r.total.download_bytes);
-		b.replaceChildren(E('small', {}, text(i + 1)), E('span', {}, text(user ? r.ip : appName(r))),
-			E('i', {}, [E('b', { 'style': 'width:' + (maximum ? percent(size, maximum) : '0%') })]),
-			E('span', {}, text(bytes(size))), E('small', {}, text(percent(size, total))));
-		el.appendChild(b);
-	}
-}
-
-function traffic(createUsageViews) {
-	let data, rows = [], page = 0, timer, loading = false;
+	let data, selectedRows = [], rows = [], page = 0, timer, loading = false;
+	const linkedMac = userMac(new URLSearchParams(location.hash.slice(1)).get('mac'));
+	const scope = E('div', { 'class': 'nf-scope', 'aria-live': 'polite' });
 	const status = E('div', { 'class': 'nf-status', 'aria-live': 'polite' });
 	const notice = E('div', { 'class': 'nf-notice', 'role': 'status' });
 	const error = E('div', { 'class': 'nf-notice', 'role': 'alert' });
 	const totals = E('div', { 'class': 'nf-totals' });
-	const apps = E('div', { 'class': 'nf-rank' }), users = E('div', { 'class': 'nf-rank' });
+	const apps = E('div', { 'class': 'nf-rank' }), users = E('div', { 'class': 'nf-rank nf-devices' });
 	const appTitle = E('h4'), userTitle = E('h4');
-	const user = select(_('User IP'), filter), app = select(_('Application'), filter);
+	const user = select(_('User device'), filter), app = select(_('Application'), filter);
 	const proto = select(_('Protocol'), filterConnections), order = select(_('Sort order'), filterConnections);
 	const search = E('input', {
-		'type': 'search', 'class': 'cbi-input-text', 'placeholder': _('Search IP, port or inferred protocol'),
-		'aria-label': _('Search IP, port or inferred protocol'), 'input': () => {
+		'type': 'search', 'class': 'cbi-input-text', 'placeholder': _('Search device, MAC, IP, port or inferred protocol'),
+		'aria-label': _('Search device, MAC, IP, port or inferred protocol'), 'input': () => {
 			clearTimeout(timer);
 			timer = setTimeout(filterConnections, 180);
 		}
@@ -205,25 +207,28 @@ function traffic(createUsageViews) {
 		for (const c of rows.slice(start, end)) {
 			const up = c.upload_dir == null ? null : (c.upload_dir === 0 ? c.original : c.reply);
 			const down = c.upload_dir == null ? null : (c.upload_dir === 0 ? c.reply : c.original);
-			const cells = [c.user_ip, appName(c), connectionProtocol(c), endpoint(c.original, true), endpoint(c.original, false),
-				bytes(up?.bytes), bytes(down?.bytes), c.timeout + ' s'].map(t => E('td', {}, text(t)));
-			cells.push(E('td', {}, [button(_('Details'), () => details(c), 'btn cbi-button cbi-button-neutral')]));
+			const device = data.byIp.get(c.user_ip);
+			const cells = [deviceInfo(device, c.user_ip), appName(c), connectionProtocol(c),
+				endpoint(c.original, true), endpoint(c.original, false), bytes(up?.bytes), bytes(down?.bytes), c.timeout + ' s']
+				.map((value, n) => E('td', { 'data-title': headers[n] }, n === 0 ? [value] : text(value)));
+			cells.push(E('td', {}, [button(_('Details'), () => details(c, device), 'btn cbi-button cbi-button-neutral')]));
 			body.appendChild(E('tr', {}, cells));
 		}
 	}
 
 	function filterConnections() {
 		clearTimeout(timer);
-		const [id, state] = app.value.split('/');
 		const q = search.value.trim().toLowerCase();
-		rows = data.view.selectConnections({
-			ip: user.value == NO_USER ? null : (user.value || undefined),
-			app_id: id ? Number(id) : undefined, state,
-			protocol: proto.value ? Number(proto.value) : undefined
-		});
-		if (q)
-			rows = rows.filter(c => (c.user_ip || '').includes(q) || c.dpi_hint?.toLowerCase().includes(q) ||
+		rows = proto.value ? selectedRows.filter(c => c.protocol === Number(proto.value)) : selectedRows;
+		if (q) {
+			const matches = new Set();
+			for (const u of data.users.values())
+				if (deviceLabel(u).toLowerCase().includes(q))
+					matches.add(u);
+			rows = rows.filter(c => matches.has(data.byIp.get(c.user_ip)) ||
+				c.user_ip?.toLowerCase().includes(q) || c.dpi_hint?.toLowerCase().includes(q) ||
 				[c.original, c.reply].some(t => endpoint(t, true).includes(q) || endpoint(t, false).includes(q)));
+		}
 
 		// Unfiltered rows can be the shared connection array or an indexed user list.
 		if (order.value == 'bytes') {
@@ -237,11 +242,36 @@ function traffic(createUsageViews) {
 		renderPage(0);
 	}
 
+	function renderTotals(appRows) {
+		const up = sum(appRows, 'upload_bytes'), down = sum(appRows, 'download_bytes');
+		const matched = appRows.reduce((s, r) => r.state == 'matched' ? s + volume(r) : s, 0n);
+		const items = [
+			[_('Total traffic'), bytes(up + down)], [_('Upload'), bytes(up)], [_('Download'), bytes(down)],
+			[_('Recognized traffic'), percent(matched, up + down)], [_('Current connections'), selectedRows.length.toLocaleString()]
+		];
+		totals.replaceChildren(...items.map(([title, value]) => E('div', {}, [
+			E('small', {}, text(title)), E('strong', {}, text(value))
+		])));
+	}
+
 	function filter() {
-		const v = data.view;
-		const appRows = user.value ? v.userApps.get(user.value) || [] : v.apps;
-		const userRows = app.value ? data.byApp.get(app.value) || [] : data.users;
-		appTitle.textContent = user.value ? _('Applications') + ' · ' + user.selectedOptions[0].text : _('Network applications');
+		const device = data.users.get(user.value);
+		if (linkedMac && user.value !== linkedMac && location.hash.startsWith('#mac='))
+			history.replaceState(history.state, '', location.pathname + location.search);
+		const appRows = user.value ? device?.apps || [] : data.applications;
+		const userRows = app.value ? data.byApp.get(app.value) || [] : data.ranked;
+		const connections = user.value ? device?.connections || [] : data.connections;
+		selectedRows = app.value ? connections.filter(c => appKey(c) === app.value) : connections;
+		renderTotals(app.value ? appRows.filter(r => appKey(r) === app.value) : appRows);
+		scope.replaceChildren();
+		if (user.value) {
+			scope.appendChild(E('strong', {}, text(user.selectedOptions[0].text)));
+			if (device?.ips.length)
+				scope.appendChild(E('span', {}, text(device.ips.join(' · '))));
+			if (!device)
+				scope.appendChild(E('span', {}, text(_('This user is missing from the current snapshot.'))));
+		}
+		appTitle.textContent = user.value ? _('Applications') + ' · ' + (device?.name || user.selectedOptions[0].text) : _('Network applications');
 		userTitle.textContent = app.value ? _('Users') + ' · ' + app.selectedOptions[0].text : _('All users');
 		ranking(apps, appRows, false, app.value, value => { app.value = value; filter(); });
 		ranking(users, userRows, true, user.value, value => { user.value = value; filter(); });
@@ -253,22 +283,12 @@ function traffic(createUsageViews) {
 		filter();
 	}
 
-	function showSnapshot() {
-		const { view, userOptions } = data;
-		const { meta } = view;
+	function showSnapshot(macUsers) {
+		const { meta, userOptions } = data;
 		const history = {
 			active: _('Recording history'), paused: _('History paused'), disabled: _('History off'),
 			unavailable: _('Current connections only')
 		};
-		const up = sum(view.apps, 'upload_bytes'), down = sum(view.apps, 'download_bytes');
-		const matched = view.apps.reduce((s, r) => r.state == 'matched' ? s + volume(r) : s, 0n);
-		const items = [
-			[_('Total traffic'), bytes(up + down)], [_('Upload'), bytes(up)], [_('Download'), bytes(down)],
-			[_('Recognized traffic'), percent(matched, up + down)], [_('Current connections'), view.connections.length.toLocaleString()]
-		];
-		totals.replaceChildren(...items.map(([title, value]) => E('div', {}, [
-			E('small', {}, text(title)), E('strong', {}, text(value))
-		])));
 		status.textContent = [
 			recognitionStatus(meta),
 			meta.library_loaded ? _('DPI library v%d, %d entries').format(meta.library_version, meta.catalog_apps) : '',
@@ -278,17 +298,23 @@ function traffic(createUsageViews) {
 		].filter(Boolean).join(' · ');
 
 		const notes = [];
+		if (!macUsers)
+			notes.push(_('Unable to load MAC users. Traffic is grouped by IP address.'));
 		if (!meta.history_available)
 			notes.push(_('This kernel has no history support. Only current connections are included.'));
 		if (meta.history_allocated && Number(uci.get('natflow', 'dpi', 'history_capacity') || 4096) != meta.history_capacity)
 			notes.push(_('The configured capacity takes effect after reboot. Existing records are retained.'));
 		if (BigInt(meta.history_insert_failed || 0))
 			notes.push(_('Some history entries could not be recorded. Totals may be incomplete.'));
-		const included = view.apps.reduce((n, r) => n + Number(r.live.connections), 0);
-		if (included < view.connections.length)
-			notes.push(_('%d connections are shown only in details due to missing user, direction, classification or counters.').format(view.connections.length - included));
+		const included = data.applications.reduce((n, r) => n + Number(r.live.connections), 0);
+		if (included < data.connections.length)
+			notes.push(_('%d connections are shown only in details due to missing user, direction, classification or counters.').format(data.connections.length - included));
 		notice.textContent = notes.join(' ');
+		const key = user.options.length ? user.value : (linkedMac || '');
+		if (key && !data.users.has(key))
+			userOptions.push([key, key]);
 		options(user, _('All users'), userOptions);
+		user.value = key;
 		options(app, _('All applications'), data.apps);
 		options(proto, _('All protocols'), data.protocols);
 		filter();
@@ -301,11 +327,15 @@ function traffic(createUsageViews) {
 		refresh.textContent = _('Loading…');
 		error.textContent = '';
 		try {
-			const raw = await fs.exec_direct('/usr/sbin/natflow-dpi-usage', ['--raw'], 'json');
+			const [raw, devices] = await Promise.all([
+				fs.exec_direct('/usr/sbin/natflow-dpi-usage', ['--raw'], 'json'),
+				L.resolveDefault(callMacUsers(), null)
+			]);
 			if (!raw?.meta || !Array.isArray(raw.history) || !Array.isArray(raw.connections))
 				throw new Error(_('Invalid traffic data'));
-			data = indexSnapshot(raw, createUsageViews);
-			showSnapshot();
+			const macUsers = Array.isArray(devices) ? devices : null;
+			data = indexSnapshot(raw, macUsers || []);
+			showSnapshot(macUsers);
 			content.hidden = false;
 		}
 		catch (err) {
@@ -318,20 +348,21 @@ function traffic(createUsageViews) {
 		}
 	}
 
-	const headers = [_('User IP'), _('Application'), _('Protocol'), _('Source'), _('Destination'),
+	const headers = [_('User device'), _('Application'), _('Protocol'), _('Source'), _('Destination'),
 		_('Upload'), _('Download'), _('Timeout'), ''];
 	const content = E('div', { 'hidden': '' }, [
-		totals, notice,
+		notice,
 		E('div', { 'class': 'nf-toolbar' }, [user, app, button(_('Clear filters'), reset)]),
+		scope, totals,
 		E('div', { 'class': 'nf-charts' }, [
 			E('div', {}, [appTitle, apps]), E('div', {}, [userTitle, users])
 		]),
-		E('small', {}, text(_('Rankings combine history and current traffic. Select an application or user to filter the other ranking and current connections.'))),
+		E('small', {}, text(_('Select a user or application to filter traffic and connections. History uses current MAC assignments. Reassigned IPs may include previous users’ traffic. Unmapped IPs are listed separately.'))),
 		E('div', { 'class': 'nf-toolbar' }, [
 			E('h3', {}, [text(_('Current connections') + ' · '), count]), proto, search, order
 		]),
 		E('div', { 'class': 'nf-scroll' }, [
-			E('table', { 'class': 'table' }, [E('thead', {}, [E('tr', {}, headers.map(h => E('th', {}, text(h))))]), body])
+			E('table', { 'class': 'table' }, [tableHeader(headers), body])
 		]),
 		E('div', { 'class': 'nf-pages' }, [prev, range, next])
 	]);
@@ -347,11 +378,13 @@ return view.extend({
 	load() {
 		return Promise.all([
 			uci.load('natflow'),
+			L.resolveDefault(network.getHostHints(), null),
+			import(L.resource('natflow/dpi-users.js') + '?v=' + encodeURIComponent(L.env.resource_version || '')),
 			import(L.resource('natflow/dpi-usage.js') + '?v=' + encodeURIComponent(L.env.resource_version || ''))
 		]);
 	},
 
-	async render([, usage]) {
+	async render([, hosts, groups, usage]) {
 		const m = new form.Map('natflow');
 		// Existing installations may retain a configuration from before DPI.
 		if (!uci.get('natflow', 'dpi'))
@@ -390,7 +423,7 @@ return view.extend({
 		settings.open = uci.get('natflow', 'dpi', 'enabled') !== '1';
 		return E('div', { 'class': 'nf-apps' }, [
 			E('link', { 'rel': 'stylesheet', 'href': L.resource('natflow/dpi.css') + '?v=' + encodeURIComponent(L.env.resource_version || '') }),
-			E('h2', {}, text(_('Application Recognition'))), settings, traffic(usage.createUsageViews)
+			E('h2', {}, text(_('Application Recognition'))), settings, traffic(usage.createUsageViews, groups, hosts)
 		]);
 	}
 });

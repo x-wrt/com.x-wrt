@@ -41,7 +41,7 @@
 	min-width: 9rem;
 	box-sizing: border-box;
 }
-.nf-apps .nf-toolbar input[type=search] { border: 1px solid var(--nf-border); border-radius: .3rem; padding: .45rem .6rem; }
+.nf-apps .nf-toolbar input[type=search] { width: min(25em, 100%); border: 1px solid var(--nf-border); border-radius: .3rem; padding: .45rem .6rem; }
 .nf-apps small, .nf-apps .nf-status { font-size: .9em; opacity: .8; }
 .nf-apps .nf-notice:not(:empty) {
 	margin: .75rem 0;
@@ -50,6 +50,18 @@
 	padding: .55rem .75rem;
 	overflow-wrap: anywhere;
 }
+.nf-apps .nf-scope:not(:empty) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .25em 1em;
+	margin: -.25rem 0 .65rem;
+	overflow-wrap: anywhere;
+}
+.nf-apps .nf-scope span { font: .92em monospace; }
+.nf-apps .nf-device { display: block; max-width: 19em; overflow: hidden; text-overflow: ellipsis; }
+.nf-apps .nf-device small { display: block; font: .9em monospace; }
+.nf-scroll .nf-device { white-space: normal; overflow-wrap: anywhere; min-width: 13em; }
 .nf-apps .nf-totals {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
@@ -88,23 +100,33 @@
 	font-size: .94em;
 	cursor: pointer;
 }
+.nf-apps .nf-devices .nf-rank-row {
+	grid-template-columns: 1.6em minmax(11em, 1.5fr) minmax(1rem, 1fr) 6.4em 4em;
+}
 .nf-apps .nf-rank-row[aria-pressed=true], .nf-apps .nf-rank-row:hover {
 	background: var(--nf-soft);
 	box-shadow: inset 3px 0 var(--nf-accent);
 }
 .nf-apps .nf-rank-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nf-apps .nf-rank-row span:last-of-type, .nf-apps .nf-rank-row small:last-child { text-align: right; }
+.nf-apps .nf-rank-row span:last-of-type, .nf-apps .nf-rank-row > small:last-child { text-align: right; }
 .nf-apps .nf-rank-row i { background: var(--nf-soft); height: .55rem; border-radius: .15rem; overflow: hidden; }
 .nf-apps .nf-rank-row b { display: block; height: 100%; background: var(--nf-accent); }
-.nf-apps .nf-scroll { overflow-x: auto; }
-.nf-apps .nf-scroll .table { white-space: nowrap; min-width: max-content; width: 100%; }
+.nf-scroll { overflow-x: auto; }
+.nf-scroll .table { white-space: nowrap; min-width: max-content; width: 100%; }
 .nf-apps .nf-scroll td, .nf-apps .nf-scroll th { text-align: left; padding: .45rem .55rem; }
 .nf-apps .nf-pages { justify-content: flex-end; }
 @media (max-width: 1050px) {
 	.nf-apps .nf-charts { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 800px) {
+	.nf-scroll .table { min-width: 0; white-space: normal; }
+	.nf-scroll .table td[data-title] { padding: .35em 0 .35em 34%; overflow-wrap: anywhere; }
+	.nf-scroll .table td[data-title]::before { width: 32%; }
+	.nf-scroll .nf-device { min-width: 0; }
+}
 @media (max-width: 520px) {
-	.nf-apps .nf-rank-row { grid-template-columns: 1.5em minmax(0, 1fr) minmax(1.5rem, .75fr) 6.4em; }
-	.nf-apps .nf-rank-row small:last-child { display: none; }
+	.nf-apps .nf-charts .nf-rank-row { grid-template-columns: 1.5em minmax(0, 1fr) 6.4em; }
+	.nf-apps .nf-rank-row i { grid-column: 2 / -1; grid-row: 2; height: .3rem; }
+	.nf-apps .nf-rank-row > small:last-child { display: none; }
 	.nf-apps .nf-toolbar select, .nf-apps .nf-toolbar input { width: 100%; }
 }
