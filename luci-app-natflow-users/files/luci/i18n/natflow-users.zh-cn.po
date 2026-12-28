@@ -355,8 +355,11 @@ msgstr "应用"
 msgid "Sort order"
 msgstr "排序方式"
 
-msgid "Search device, MAC, IP, port or inferred protocol"
-msgstr "搜索设备名、MAC、IP、端口或推断协议"
+msgid "IP addresses (%d)"
+msgstr "IP 地址（%d 个）"
+
+msgid "Device, MAC, IP, port or protocol"
+msgstr "搜设备名、MAC、IP、端口或协议"
 
 msgid "%s (inferred)"
 msgstr "%s（推断）"
@@ -417,6 +420,9 @@ msgstr "总流量"
 
 msgid "Recognized traffic"
 msgstr "已识别流量占比"
+
+msgid "Connections"
+msgstr "连接"
 
 msgid "Current connections"
 msgstr "当前连接"

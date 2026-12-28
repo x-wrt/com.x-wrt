@@ -104,20 +104,36 @@ function addStyles(wrapper) {
 		.natflow-users-table .th:nth-child(4), .natflow-users-table .td:nth-child(4) { flex: 0 0 72px; text-align: right; }
 
 		@media screen and (max-width: 800px) {
+			.natflow-users-wrapper { padding: .45em 0 !important; }
 			.natflow-users-table .table-titles { display: none !important; }
+			.natflow-users-table .nf-usage-link {
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
+				font-size: 1rem;
+				font-weight: 600;
+				color: var(--link-color, #146fba);
+			}
+			.natflow-users-table .nf-usage-link::after { content: "›"; margin-left: .45em; }
+			.natflow-users-table .td .btn { min-height: 44px; }
+			.natflow-users-table { --bs-info: #14618d; }
+			@media (prefers-color-scheme: dark) {
+				.natflow-users-table { --bs-info: #81cff4; --bs-success: #67d9aa; --bs-primary: #91bcff; }
+				.natflow-users-table .nf-usage-link { color: #91bcff; }
+			}
 			/* The card layout supplies its own structure; theme column labels overlap its content. */
 			.natflow-users-table .td[data-title]::before,
 			.natflow-users-table .td[data-title]::after { content: none !important; display: none !important; }
 			.natflow-users-table .tr:not(.table-titles) {
-				flex-direction: row; flex-wrap: wrap; align-items: flex-start;
+				flex-direction: row; flex-wrap: wrap; align-items: stretch;
 				background: rgba(0,0,0,0.02); border-radius: 12px; margin-bottom: 12px;
 				padding: 12px 16px; border: 1px solid rgba(0,0,0,0.05) !important;
 			}
-			.natflow-users-table .td { flex: 1 1 100% !important; text-align: left !important; padding: 4px 0 !important; }
+			.natflow-users-table .td { flex: 1 1 100% !important; min-width: 0; box-sizing: border-box; text-align: left !important; padding: 4px 0 !important; }
 			.natflow-users-table .td:nth-child(1) { order: 1; flex: 1 1 65% !important; border-bottom: 1px dashed rgba(0,0,0,0.1); padding-bottom: 8px !important; margin-bottom: 8px !important; }
 			.natflow-users-table .td:nth-child(4) { order: 2; flex: 1 1 35% !important; text-align: right !important; border-bottom: 1px dashed rgba(0,0,0,0.1); padding-bottom: 8px !important; margin-bottom: 8px !important; display: flex; justify-content: flex-end; align-items: flex-start; }
-			.natflow-users-table .td:nth-child(2) { order: 3; flex: 1 1 45% !important; background: rgba(255,255,255,0.5); padding: 8px !important; border-radius: 6px 0 0 6px; border-right: 1px solid rgba(0,0,0,0.05); }
-			.natflow-users-table .td:nth-child(3) { order: 4; flex: 1 1 55% !important; background: rgba(255,255,255,0.5); padding: 8px !important; border-radius: 0 6px 6px 0; }
+			.natflow-users-table .td:nth-child(2) { order: 3; flex: 1 1 45% !important; background: rgba(128,140,154,0.07); padding: 8px !important; border-radius: 6px 0 0 6px; border-right: 1px solid rgba(0,0,0,0.05); }
+			.natflow-users-table .td:nth-child(3) { order: 4; flex: 1 1 55% !important; background: rgba(128,140,154,0.07); padding: 8px !important; border-radius: 0 6px 6px 0; }
 		}
 
 		[data-darkmode="true"] .natflow-users-table .tr:not(.table-titles) { background: rgba(255,255,255,0.03); }
@@ -188,6 +204,7 @@ function renderUserRow(hosts, u) {
 
 	if (/^[0-9A-F][02468ACE](?::[0-9A-F]{2}){5}$/.test(mac) && mac !== '00:00:00:00:00:00')
 		nodeDeviceInfo.appendChild(E('a', {
+			'class': 'nf-usage-link',
 			'href': L.url('admin/network/natflow-dpi') + '#mac=' + encodeURIComponent(mac)
 		}, _('Applications and connections')));
 
