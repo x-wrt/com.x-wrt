@@ -424,6 +424,9 @@ msgstr "已识别流量占比"
 msgid "Connections"
 msgstr "连接"
 
+msgid "Select a ranking row to filter. Select it again to clear."
+msgstr "点击排行筛选，再次点击取消"
+
 msgid "Current connections"
 msgstr "当前连接"
 

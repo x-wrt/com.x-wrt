@@ -103,24 +103,31 @@ function addStyles(wrapper) {
 		.natflow-users-table .th:nth-child(3), .natflow-users-table .td:nth-child(3) { flex: 1 1 35%; }
 		.natflow-users-table .th:nth-child(4), .natflow-users-table .td:nth-child(4) { flex: 0 0 72px; text-align: right; }
 
+		.natflow-users-table .nf-usage-link {
+			display: inline-flex;
+			align-items: center;
+			min-height: 28px;
+			font-size: 1rem;
+			font-weight: 600;
+			color: var(--link-color, #146fba);
+		}
+		.natflow-users-table .nf-usage-link::after { content: "›"; margin-left: .45em; }
+		.natflow-users-table { --bs-info: #14618d; }
+		@media (prefers-color-scheme: dark) {
+			.natflow-users-table { --bs-info: #81cff4; --bs-success: #67d9aa; --bs-primary: #91bcff; }
+			.natflow-users-table .nf-usage-link { color: #91bcff; }
+		}
+		.natflow-users-table .nf-usage-link:is(:hover, :focus-visible) { text-decoration: underline; }
+		@media screen and (min-width: 801px) {
+			.natflow-users-table .tr { padding: .25rem .4rem; }
+			.natflow-users-table .td { min-width: 0; }
+			.natflow-users-table .nf-usage-link { font-size: 1em; }
+		}
+
 		@media screen and (max-width: 800px) {
-			.natflow-users-wrapper { padding: .45em 0 !important; }
+			.natflow-users-wrapper { padding: .45em 0; }
 			.natflow-users-table .table-titles { display: none !important; }
-			.natflow-users-table .nf-usage-link {
-				display: inline-flex;
-				align-items: center;
-				min-height: 44px;
-				font-size: 1rem;
-				font-weight: 600;
-				color: var(--link-color, #146fba);
-			}
-			.natflow-users-table .nf-usage-link::after { content: "›"; margin-left: .45em; }
-			.natflow-users-table .td .btn { min-height: 44px; }
-			.natflow-users-table { --bs-info: #14618d; }
-			@media (prefers-color-scheme: dark) {
-				.natflow-users-table { --bs-info: #81cff4; --bs-success: #67d9aa; --bs-primary: #91bcff; }
-				.natflow-users-table .nf-usage-link { color: #91bcff; }
-			}
+			.natflow-users-table .nf-usage-link, .natflow-users-table .td .btn { min-height: 44px; }
 			/* The card layout supplies its own structure; theme column labels overlap its content. */
 			.natflow-users-table .td[data-title]::before,
 			.natflow-users-table .td[data-title]::after { content: none !important; display: none !important; }
@@ -205,6 +212,7 @@ function renderUserRow(hosts, u) {
 	if (/^[0-9A-F][02468ACE](?::[0-9A-F]{2}){5}$/.test(mac) && mac !== '00:00:00:00:00:00')
 		nodeDeviceInfo.appendChild(E('a', {
 			'class': 'nf-usage-link',
+			'aria-label': [_('Applications and connections'), name, mac].filter(Boolean).join(' · '),
 			'href': L.url('admin/network/natflow-dpi') + '#mac=' + encodeURIComponent(mac)
 		}, _('Applications and connections')));
 
@@ -281,7 +289,7 @@ function renderUserTable(hosts, users) {
 	users = Array.isArray(users) ? users : [];
 	users.sort(function(a, b) { return b.rx_bytes - a.rx_bytes; });
 
-	var wrapper = E('div', { 'class': 'natflow-users-wrapper', 'style': 'padding: 1.5em; margin-bottom: 20px;' });
+	var wrapper = E('div', { 'class': 'natflow-users-wrapper', 'style': 'margin-bottom: 20px;' });
 	addStyles(wrapper);
 
 	var table = buildTable();

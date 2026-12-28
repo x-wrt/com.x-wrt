@@ -38,6 +38,8 @@ function bytes(value) {
 }
 
 function percent(part, total) {
+	if (part > 0n && part * 1000n < total)
+		return '<0.1%';
 	return total ? (Number(part * 1000n / total) / 10).toFixed(1) + '%' : '—';
 }
 
@@ -161,11 +163,18 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 		for (const [i, r] of rows.entries()) {
 			const size = volume(r);
 			const device = user && data.users.get(r.key);
-			const b = button('', () => change(selection == key(r) ? '' : key(r)), 'nf-rank-row');
+			const width = maximum ? Number(size * 1000n / maximum) / 10 : 0;
+			const b = button('', () => {
+				const focused = document.activeElement === b;
+				change(selection == key(r) ? '' : key(r));
+				// Filtering rebuilds this ranking but only narrows the opposite one.
+				if (focused && !tabs.offsetWidth)
+					el.children[i]?.focus({ preventScroll: true });
+			}, 'nf-rank-row');
 			b.setAttribute('aria-pressed', selection == key(r));
 			b.title = (user ? deviceLabel(device) : appName(r)) + ' · ' + _('Upload') + ' ' + bytes(r.total.upload_bytes) + ' · ' + _('Download') + ' ' + bytes(r.total.download_bytes);
 			b.replaceChildren(E('small', {}, text(i + 1)), user ? deviceInfo(device) : E('span', {}, text(appName(r))),
-				E('i', {}, [E('b', { 'style': 'width:' + (maximum ? percent(size, maximum) : '0%') })]),
+				E('i', {}, [E('b', { 'style': 'width:' + (size ? 'max(2px, ' + width + '%)' : '0') })]),
 				E('span', {}, text(bytes(size))), E('small', {}, text(percent(size, total))));
 			el.appendChild(b);
 		}
@@ -190,9 +199,12 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 			timer = setTimeout(filterConnections, 180);
 		}
 	});
-	const count = E('span'), body = E('tbody');
+	const count = E('span', { 'aria-live': 'polite' }), body = E('tbody');
+	const connectionTitle = E('h3', { 'tabindex': -1 }, [text(_('Current connections') + ' · '), count]);
 	const clear = button(_('Clear filters'), reset);
-	const filters = E('div', { 'class': 'nf-toolbar nf-filters' }, [user, app, clear]);
+	const filters = E('div', { 'class': 'nf-toolbar nf-filters' }, [
+		user, app, clear, E('small', {}, text(_('Select a ranking row to filter. Select it again to clear.')))
+	]);
 	const panels = [
 		['apps', _('Applications')], ['users', _('Users')], ['connections', _('Connections')]
 	];
@@ -231,6 +243,11 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 		return { prev, next, range, el: E('div', { 'class': 'nf-pages' }, [prev, range, next]) };
 	}
 
+	function showConnections() {
+		connectionTitle.focus({ preventScroll: true });
+		connectionTitle.parentElement.scrollIntoView({ block: 'start' });
+	}
+
 	function renderPage(index, jump = false) {
 		page = index;
 		const start = page * PAGE_SIZE, end = Math.min(start + PAGE_SIZE, rows.length);
@@ -261,8 +278,12 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 				E('td', { 'class': 'nf-action' }, [open])
 			]));
 		}
-		if (jump && tabs.offsetWidth)
-			pages[0].el.scrollIntoView({ block: 'start' });
+		if (jump) {
+			if (tabs.offsetWidth)
+				pages[0].el.scrollIntoView({ block: 'start' });
+			else
+				showConnections();
+		}
 	}
 
 	function filterConnections() {
@@ -301,11 +322,14 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 		const matched = appRows.reduce((s, r) => r.state == 'matched' ? s + volume(r) : s, 0n);
 		const items = [
 			[_('Total traffic'), bytes(up + down)], [_('Upload'), bytes(up)], [_('Download'), bytes(down)],
-			[_('Recognized traffic'), percent(matched, up + down)], [_('Current connections'), selectedRows.length.toLocaleString()]
+			[_('Recognized traffic'), percent(matched, up + down)]
 		];
+		const jump = E('button', { 'class': 'nf-jump', 'type': 'button', 'aria-controls': 'nf-connections', 'click': showConnections }, [
+			E('small', {}, text(_('Current connections'))), E('strong', {}, text(selectedRows.length.toLocaleString()))
+		]);
 		totals.replaceChildren(...items.map(([title, value]) => E('div', {}, [
 			E('small', {}, text(title)), E('strong', {}, text(value))
-		])));
+		])), jump);
 	}
 
 	function filter() {
@@ -330,8 +354,10 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 			if (user.value && !device)
 				scope.appendChild(E('span', {}, text(_('This user is missing from the current snapshot.'))));
 		}
-		appTitle.textContent = user.value ? _('Applications') + ' · ' + (device?.name || user.selectedOptions[0].text) : _('Network applications');
-		userTitle.textContent = app.value ? _('Users') + ' · ' + app.selectedOptions[0].text : _('All users');
+		const appLabel = user.value ? _('Applications') + ' · ' + (device?.name || user.selectedOptions[0].text) : _('Network applications');
+		const userLabel = app.value ? _('Users') + ' · ' + app.selectedOptions[0].text : _('All users');
+		appTitle.textContent = appLabel + ' (' + appRows.length.toLocaleString() + ')';
+		userTitle.textContent = userLabel + ' (' + userRows.length.toLocaleString() + ')';
 		ranking(apps, appRows, false, app.value, value => choose(app, value));
 		ranking(users, userRows, true, user.value, value => choose(user, value));
 		filterConnections();
@@ -396,7 +422,7 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 			const macUsers = Array.isArray(devices) ? devices : null;
 			data = indexSnapshot(raw, macUsers || []);
 			showSnapshot(macUsers);
-			content.hidden = false;
+			info.hidden = content.hidden = false;
 		}
 		catch (err) {
 			error.textContent = (data ? _('Refresh failed. Showing the previous data.') : _('Unable to load traffic data.')) +
@@ -410,11 +436,11 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 
 	const headers = [_('User device'), _('Application'), _('Protocol'), _('Source'), _('Destination'),
 		_('Upload'), _('Download'), _('Timeout'), ''];
+	const info = E('details', { 'class': 'nf-info', 'hidden': '' }, [
+		status, statistics, excluded,
+		E('div', {}, text(_('Select a user or application to filter traffic and connections. History uses current MAC assignments. Reassigned IPs may include previous users’ traffic. Unmapped IPs are listed separately.')))
+	]);
 	const content = E('div', { 'hidden': '', 'data-panel': 'apps' }, [
-		E('details', { 'class': 'nf-info' }, [
-			status, statistics, excluded,
-			E('div', {}, text(_('Select a user or application to filter traffic and connections. History uses current MAC assignments. Reassigned IPs may include previous users’ traffic. Unmapped IPs are listed separately.')))
-		]),
 		notice, filters, scope, totals, tabs,
 		E('div', { 'class': 'nf-charts' }, [
 			E('div', { 'id': 'nf-apps' }, [appTitle, apps]),
@@ -422,7 +448,7 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 		]),
 		E('div', { 'id': 'nf-connections' }, [
 			E('div', { 'class': 'nf-toolbar nf-tools' }, [
-				E('h3', {}, [text(_('Current connections') + ' · '), count]), proto, search, order
+				connectionTitle, proto, search, order
 			]),
 			pages[0].el,
 			E('div', { 'class': 'nf-scroll nf-list' }, [
@@ -432,7 +458,7 @@ function traffic(createUsageViews, { groupUsers, userMac, appKey, volume }, host
 		])
 	]);
 	const panel = E('div', { 'class': 'cbi-section nf-traffic' }, [
-		E('div', { 'class': 'nf-toolbar nf-head' }, [E('h3', {}, text(_('Traffic overview'))), refresh]),
+		E('div', { 'class': 'nf-toolbar nf-head' }, [E('h3', {}, text(_('Traffic overview'))), info, refresh]),
 		error, content
 	]);
 	fetchData();
