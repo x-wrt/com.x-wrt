@@ -487,6 +487,12 @@ msgstr "历史表容量"
 msgid "Number of user and application records. Once allocated, capacity changes take effect after reboot."
 msgstr "按用户和应用记录的条目数。历史表分配后，更改容量需重启设备才能生效。"
 
+msgid "Minimum bytes for unknown connection samples"
+msgstr "未知连接采样阈值（字节）"
+
+msgid "Set 0 to disable or 65536 for 64 KiB. Keep the last 128 ended unknown connections that reach this total in both directions. Changing the threshold or rebooting clears samples."
+msgstr "填 0 关闭，填 65536 表示 64 KiB。连接结束时，若上传与下载合计达到阈值，保留该未知连接的摘要。最多保留最近 128 条。更改阈值或重启设备会清空样本。"
+
 msgid "Recognition settings"
 msgstr "识别设置"
 

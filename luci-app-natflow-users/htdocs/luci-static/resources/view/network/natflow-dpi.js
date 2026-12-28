@@ -376,6 +376,13 @@ return view.extend({
 		o.rmempty = false;
 		o.retain = true;
 		o.depends({ enabled: '1', history_enabled: '1' });
+		o = s.option(form.Value, 'unknown_min_bytes', _('Minimum bytes for unknown connection samples'),
+			_('Set 0 to disable or 65536 for 64 KiB. Keep the last 128 ended unknown connections that reach this total in both directions. Changing the threshold or rebooting clears samples.'));
+		o.datatype = 'and(uinteger,max(4294967295))';
+		o.default = '0';
+		o.rmempty = false;
+		o.retain = true;
+		o.depends('enabled', '1');
 
 		const settings = E('details', { 'class': 'nf-options' }, [
 			E('summary', {}, text(_('Recognition settings'))), await m.render()
